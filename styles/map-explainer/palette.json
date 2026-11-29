@@ -1,0 +1,25 @@
+{
+  "_note": "Palette du kit map-explainer. Couleurs choisies pour rester lisibles en daltonisme (base Okabe-Ito) et sur fond clair comme sombre. Modifiez les libellés ou les couleurs ici, pas dans le code.",
+  "event_types": {
+    "attaque_armee":        {"label": "Attaque armée",                       "color": "#D55E00"},
+    "eei":                  {"label": "Engin explosif improvisé (EEI)",      "color": "#E69F00"},
+    "enlevement":           {"label": "Enlèvement",                          "color": "#CC79A7"},
+    "violence_civils":      {"label": "Violence contre les civils",          "color": "#B2182B"},
+    "affrontement_fds":     {"label": "Affrontement avec les FDS",           "color": "#0072B2"},
+    "presence_signalee":    {"label": "Présence / mouvement signalé",        "color": "#009E73"},
+    "manifestation":        {"label": "Manifestation / troubles",            "color": "#56B4E9"},
+    "autre":                {"label": "Autre",                               "color": "#7F7F7F"}
+  },
+  "confidence": {
+    "confirme":    {"label": "Confirmé",     "color": "#1A7F37", "opacity": 1.0},
+    "probable":    {"label": "Probable",     "color": "#2F6FB5", "opacity": 0.85},
+    "possible":    {"label": "Possible",     "color": "#B7791F", "opacity": 0.65},
+    "non_verifie": {"label": "Non vérifié",  "color": "#7F7F7F", "opacity": 0.45}
+  },
+  "zones": {
+    "influence_forte":   {"label": "Influence forte",   "color": "#D55E00", "opacity": 0.30},
+    "influence_moderee": {"label": "Influence modérée", "color": "#E69F00", "opacity": 0.20},
+    "zone_contestee":    {"label": "Zone contestée",    "color": "#CC79A7", "opacity": 0.20},
+    "zone_surveillance": {"label": "Zone de vigilance", "color": "#56B4E9", "opacity": 0.15}
+  }
+}
