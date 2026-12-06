@@ -43,6 +43,9 @@ h1 .hl svg { position: absolute; left: 0; right: 0; bottom: -14px; width: 100%; 
 .card { border-radius: 34px; position: relative; overflow: hidden; display: flex; flex-direction: column; align-items: center; padding: 14px 10px 10px; }
 .card .img { flex: 1; min-height: 0; width: 100%; padding-bottom: 44px; }
 .card .name { font-family: 'Fredoka'; font-weight: 600; font-size: 21px; background: rgba(255,255,255,.85); padding: 6px 16px; border-radius: 999px; white-space: nowrap; position: absolute; bottom: 14px; }
+.photo { border-radius: 36px; overflow: hidden; box-shadow: 0 14px 30px rgba(43,27,61,.18); }
+.photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.thumb { border-radius: 24px; position: relative; overflow: hidden; min-height: 0; }
 .chip { position:absolute; font-family:'Fredoka'; font-weight:600; font-size:20px; padding:8px 16px; border-radius:999px; background:#fff; color:${C.plum}; box-shadow:0 4px 0 rgba(43,27,61,.1); z-index:3; }
 `;
 
@@ -55,57 +58,70 @@ const decoPoster = `
   <div class="deco blob" style="width:360px;height:360px;background:${C.lilac};opacity:.35;right:-170px;top:760px"></div>
   ${spark(C.yellow, 54, 'left:900px;top:190px', true)}${spark(C.mint, 34, 'left:920px;top:300px', true)}`;
 
-// 1) Affiche principale — 1080 x 1350
+const photo = (src, style = '', pos = 'center 35%') => `<div class="photo" style="${style}"><img src="${url(src)}" style="object-position:${pos}"></div>`;
+const thumb = (p, i) => `<div class="thumb" style="background:${p.bg}"><div style="position:absolute;inset:10px">${GARMENT(i)}</div></div>`;
+
+// 1) Affiche principale — 1080 x 1350 : photo des enfants + les 6 tenues
 const poster = doc(1080, 1350, `
-<div class="page" style="padding:48px 54px 50px;justify-content:space-between">
+<div class="page" style="padding:46px 54px 48px;justify-content:space-between">
   ${decoPoster}
   <header>${LOGO()}<div class="tag">Nouvelle collection</div></header>
   <div>
-    ${headline(84)}
-    <p class="sub" style="font-size:27px;margin-top:22px"><b>Prêt-à-porter enfant</b> · Ensembles complets livrés en sachet</p>
+    <h1 class="fd" style="font-size:70px">Des tenues qui font <span class="hl">sourire${SQUIGGLE(C.coral)}</span> !</h1>
+    <p class="sub" style="font-size:26px;margin-top:20px"><b>Prêt-à-porter enfant</b> · Ensembles complets livrés en sachet</p>
   </div>
-  <div class="grid" style="grid-template-columns:repeat(3,1fr);grid-template-rows:292px 292px;gap:16px">
-    ${PRODUITS.map(card).join('')}
+  <div style="position:relative">
+    ${photo('photos/groupe.jpg', 'height:450px', 'center 40%')}
+    <div class="chip" style="left:18px;top:18px">Nos 6 modèles portés</div>
   </div>
-  ${prices(124)}
+  <div style="display:grid;grid-template-columns:repeat(6,1fr);gap:12px;height:140px;grid-template-rows:140px">${PRODUITS.map(thumb).join('')}</div>
+  ${prices(116)}
   ${cta()}
 </div>`);
 
 // 2) Story / statut WhatsApp — 1080 x 1920
 const story = doc(1080, 1920, `
-<div class="page" style="padding:66px 64px 66px;justify-content:space-between">
+<div class="page" style="padding:64px 64px 64px;justify-content:space-between">
   ${decoPoster}
   <div class="deco blob" style="width:480px;height:480px;background:${C.coral};opacity:.25;left:-220px;bottom:-160px"></div>
   <header>${LOGO()}<div class="tag">Nouvelle collection</div></header>
   <div>
-    ${headline(102)}
-    <p class="sub" style="font-size:33px;margin-top:28px"><b>Prêt-à-porter enfant</b> · Ensembles complets</p>
+    ${headline(96)}
+    <p class="sub" style="font-size:32px;margin-top:26px"><b>Prêt-à-porter enfant</b> · Ensembles complets</p>
   </div>
-  <div class="grid" style="grid-template-columns:repeat(2,1fr);grid-template-rows:repeat(3,340px);gap:20px">
-    ${PRODUITS.map(card).join('')}
+  <div style="position:relative">
+    ${photo('photos/groupe.jpg', 'height:640px', 'center 40%')}
+    <div class="chip" style="left:20px;top:20px;font-size:24px">Nos 6 modèles portés</div>
   </div>
-  ${prices(138)}
+  <div style="display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:190px 190px;gap:14px">${PRODUITS.map(thumb).join('')}</div>
+  ${prices(132)}
   ${cta()}
-</div>`, `.card .name{font-size:25px}`);
+</div>`);
 
-// 3) Une fiche par tenue — 1080 x 1350 : porté, en sachet, détails
+// 3) Une fiche par tenue — 1080 x 1350 : porté, en sachet, déballé, détails
+const panel = 'position:relative;border-radius:34px;background:rgba(255,255,255,.62)';
 const fiche = (p, i) => doc(1080, 1350, `
 <div class="page" style="background:${p.bg};padding:46px 50px 48px;justify-content:space-between">
   <div class="deco blob" style="width:300px;height:300px;background:${p.accent};opacity:.18;right:-90px;top:-80px"></div>
   <header>${LOGO()}<div class="tag" style="background:${p.accent}">Modèle ${String(i + 1).padStart(2, '0')} / 06</div></header>
-  <div style="height:730px;display:grid;grid-template-columns:560px 1fr;grid-template-rows:730px;gap:22px">
-    <div style="position:relative;border-radius:40px;background:rgba(255,255,255,.6);padding:52px 18px 16px">
-      <div class="chip" style="left:20px;top:18px">Déballé</div>
-      ${spark(p.accent, 46, 'right:30px;top:40px')}${spark('#fff', 60, 'left:26px;bottom:120px')}
-      <div style="position:absolute;inset:78px 34px 40px">${GARMENT(i, `transform:rotate(${i % 2 ? 2.5 : -2.5}deg)`)}</div>
+  <div style="height:730px;display:grid;grid-template-columns:470px 1fr;grid-template-rows:730px;gap:20px">
+    <div style="position:relative">
+      ${photo(`photos/porte-${String(i + 1).padStart(2, '0')}.jpg`, 'height:730px', 'center 30%')}
+      <div class="chip" style="left:18px;top:18px">Porté</div>
     </div>
     <div style="display:flex;flex-direction:column;gap:18px;min-height:0">
-      <div style="position:relative;height:420px;border-radius:40px;background:rgba(255,255,255,.6);display:flex;align-items:center;justify-content:center;padding-top:30px">
-        <div class="chip" style="left:18px;top:16px">Livré en sachet</div>
-        ${SACHET(i, 290, 340)}
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;height:440px">
+        <div style="${panel};display:flex;align-items:center;justify-content:center;padding-top:40px">
+          <div class="chip" style="left:12px;top:12px;font-size:17px">En sachet</div>
+          ${SACHET(i, 200, 300)}
+        </div>
+        <div style="${panel}">
+          <div class="chip" style="left:12px;top:12px;font-size:17px">Déballé</div>
+          <div style="position:absolute;inset:60px 14px 18px">${GARMENT(i)}</div>
+        </div>
       </div>
-      <div style="flex:1;min-height:0;display:flex;justify-content:space-around;align-items:center;border-radius:40px;background:rgba(255,255,255,.6);padding:10px">
-        ${ZOOM(i, 0, 160)}${ZOOM(i, 1, 160)}
+      <div style="${panel};flex:1;min-height:0;display:flex;justify-content:space-around;align-items:center;padding:10px">
+        ${ZOOM(i, 0, 170)}${ZOOM(i, 1, 170)}
       </div>
     </div>
   </div>
@@ -115,7 +131,7 @@ const fiche = (p, i) => doc(1080, 1350, `
   </div>
   ${prices(116)}
   ${cta()}
-</div>`);
+</div>`, `.sachet .s-label b{font-size:12px}.sachet .s-label span{font-size:10px}`);
 
 (async () => {
   const { execFileSync } = require('child_process');

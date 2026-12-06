@@ -15,10 +15,7 @@ fs.mkdirSync(FRAMES, { recursive: true });
 const sp = (color, size, pos, cls = '') => `<div class="spark ${cls}" style="width:${size}px;height:${size}px;${pos}">${SPARK(color)}</div>`;
 
 // Collage de l'ouverture : 3 tenues en haut, 3 en bas.
-const S1POS = [
-  [40, 150, 330, -10], [380, 90, 330, 6], [720, 160, 320, 12],
-  [30, 1330, 340, 9], [380, 1390, 330, -5], [720, 1320, 330, -11],
-];
+const S1POS = Array.from({ length: 6 }, (_, i) => [28 + i * 172, 1560, 160, [-8, 6, -5, 7, -6, 8][i]]);
 
 const html = `<!DOCTYPE html><html><head><meta charset="utf-8"><style>${BASE_CSS}
 body { width:${W}px; height:${H}px; overflow:hidden; }
@@ -28,6 +25,8 @@ body { width:${W}px; height:${H}px; overflow:hidden; }
 h2 { font-family:'Fredoka'; font-weight:700; letter-spacing:-2px; line-height:.98; }
 .pill { display:inline-block; font-family:'Fredoka'; font-weight:600; letter-spacing:2px; text-transform:uppercase; border-radius:999px; }
 .slide .gimg { position:absolute; left:50%; top:820px; width:860px; height:900px; margin-left:-430px; margin-top:-450px; display:flex; align-items:center; justify-content:center; }
+.ph { border-radius:40px; overflow:hidden; box-shadow:0 22px 40px rgba(43,27,61,.28); border:8px solid #fff; }
+.ph img { width:100%; height:100%; object-fit:cover; display:block; transform-origin:50% 40%; }
 .slide .pdoll { position:absolute; left:150px; right:150px; top:340px; height:880px; }
 .slide .psac { position:absolute; left:50%; top:380px; margin-left:-270px; }
 .slide .pz { position:absolute; top:880px; } .slide .pz .zoom span { font-size:24px; }
@@ -49,15 +48,16 @@ h2 { font-family:'Fredoka'; font-weight:700; letter-spacing:-2px; line-height:.9
 
 <!-- Scène 1 : accroche -->
 <div class="scene" id="s1" style="background:${C.yellow}">
-  <div class="blob abs" style="width:900px;height:900px;background:#FFE08A;left:90px;top:510px"></div>
+  <div class="blob abs" style="width:900px;height:900px;background:#FFE08A;left:90px;top:760px"></div>
+  <div id="s1ph" class="abs ph" style="left:40px;top:120px;width:1000px;height:720px"><img src="${url('photos/groupe.jpg')}"></div>
   ${S1POS.map((p, i) => `<div class="abs s1g" style="left:${p[0]}px;top:${p[1] - 20}px;width:${p[2]}px;height:${p[2] * 1.3}px">${GARMENT(i)}</div>`).join('')}
-  <div class="center" style="top:640px">
+  <div class="center" style="top:890px">
     <div id="s1tag" class="pill" style="font-size:30px;padding:16px 30px;background:${C.plum};color:#fff">Nouvelle collection</div>
-    <h2 id="s1h1" style="font-size:132px;margin-top:40px">Des tenues</h2>
-    <h2 id="s1h2" style="font-size:132px">qui font</h2>
-    <h2 id="s1h3" style="font-size:150px;color:${C.coral}">sourire !</h2>
+    <h2 id="s1h1" style="font-size:112px;margin-top:30px">Des tenues</h2>
+    <h2 id="s1h2" style="font-size:112px">qui font</h2>
+    <h2 id="s1h3" style="font-size:130px;color:${C.coral}">sourire !</h2>
   </div>
-  ${sp('#fff', 80, 'left:110px;top:700px', 's1s')}${sp(C.coral, 60, 'right:120px;top:1150px', 's1s')}
+  ${sp('#fff', 80, 'left:90px;top:960px', 's1s')}${sp(C.coral, 60, 'right:100px;top:1300px', 's1s')}
 </div>
 
 <!-- Scène 2 : prix d'appel -->
@@ -86,6 +86,8 @@ ${PRODUITS.map((p, i) => `
   <div class="pdoll">${GARMENT(i)}</div>
   <div class="pz" style="left:36px">${ZOOM(i, 0, 230)}</div>
   <div class="pz" style="right:36px">${ZOOM(i, 1, 230)}</div>
+  <div class="pchip"><span class="c3">Porté</span></div>
+  <div class="pporte abs ph" style="left:220px;top:330px;width:640px;height:900px"><img src="${url('photos/porte-' + String(i + 1).padStart(2, '0') + '.jpg')}" style="object-position:center 30%"></div>
   ${sp(p.accent, 64, 'left:110px;top:420px', 'ps')}${sp('#fff', 90, 'right:110px;top:1080px', 'ps')}
   <div class="center ptxt" style="top:1270px">
     <h2 style="font-size:96px">${p.nom}</h2>
@@ -158,6 +160,9 @@ window.render = (t) => {
     const fl = Math.sin(t * 2.2 + i) * 10;
     set(g, clamp(x * 3), 'translateY(' + fl + 'px) rotate(' + (r + Math.sin(t * 1.6 + i) * 3) + 'deg) scale(' + x + ')');
   });
+  const ph = oB(prog(t, 0, .6));
+  set($('#s1ph'), clamp(ph * 2), 'scale(' + (.7 + .3 * ph) + ') rotate(' + (1 - ph) * -4 + 'deg)');
+  $('#s1ph img').style.transform = 'scale(' + (1.04 + t * .035) + ') translateX(' + (-t * 5) + 'px)';
   set($('#s1tag'), prog(t, .35, .3), 'translateY(' + (1 - oC(prog(t, .35, .4))) * 40 + 'px)');
   ['#s1h1', '#s1h2', '#s1h3'].forEach((id, i) => {
     const x = oB(prog(t, .55 + i * .22, .5));
@@ -189,11 +194,17 @@ window.render = (t) => {
     const out = ioC(prog(t, s + 1.6, .45));
     set(el.querySelector('.psac'), 1 - out, 'translateX(' + (1 - g) * 700 + 'px) translateY(' + out * 700 + 'px) rotate(' + ((1 - g) * 12 - 3 + out * 18) + 'deg) scale(' + (1 - out * .3) + ')');
     const d = oB(prog(t, s + 1.7, .55));
-    set(el.querySelector('.pdoll'), clamp(d * 2), 'scale(' + (.55 + .45 * d + Math.max(0, lt - 1.7) * .02) + ') rotate(' + ((i % 2 ? 2 : -2) + Math.sin(lt * 2) * 1.5) + 'deg) translateY(' + Math.sin(lt * 2.4) * 8 + 'px)');
+    const pp = ioC(prog(t, s + 3.0, .55));
+    set(el.querySelector('.pdoll'), clamp(d * 2), 'translate(' + (-330 * pp) + 'px,' + (300 * pp) + 'px) scale(' + ((.55 + .45 * d + Math.max(0, lt - 1.7) * .02) * (1 - .6 * pp)) + ') rotate(' + ((i % 2 ? 2 : -2) + Math.sin(lt * 2) * 1.5) + 'deg) translateY(' + Math.sin(lt * 2.4) * 8 + 'px)');
+    const pc = oC(prog(t, s + 3.0, .6));
+    set(el.querySelector('.pporte'), clamp(pc * 3), 'translateX(' + (1 - pc) * 1000 + 'px) rotate(' + ((1 - pc) * 10 + (i % 2 ? -1.5 : 1.5)) + 'deg)');
+    el.querySelector('.pporte img').style.transform = 'scale(' + (1.02 + Math.max(0, lt - 3) * .05) + ')';
+    const c3 = oB(prog(t, s + 3.2, .35));
+    set(el.querySelector('.c3'), clamp(c3 * 2), 'scale(' + c3 + ')');
     set(el.querySelector('.c1'), prog(t, s + .3, .2) * (1 - prog(t, s + 1.5, .15)));
     const c2 = oB(prog(t, s + 1.8, .35));
-    set(el.querySelector('.c2'), clamp(c2 * 2), 'scale(' + c2 + ')');
-    el.querySelectorAll('.pz').forEach((z, k) => { const q = oB(prog(t, s + 2.4 + k * .45, .45)); set(z, clamp(q * 2), 'scale(' + q * (1 + .03 * Math.sin(t * 3 + k)) + ')'); });
+    set(el.querySelector('.c2'), clamp(c2 * 2) * (1 - prog(t, s + 2.9, .2)), 'scale(' + c2 + ')');
+    el.querySelectorAll('.pz').forEach((z, k) => { const q = oB(prog(t, s + 2.4 + k * .45, .45)); set(z, clamp(q * 2) * (1 - prog(t, s + 2.9, .3)), 'scale(' + q * (1 + .03 * Math.sin(t * 3 + k)) + ')'); });
     const tx = oC(prog(t, s + .5, .45));
     set(el.querySelector('.ptxt'), tx, 'translateY(' + (1 - tx) * 60 + 'px)');
     el.querySelectorAll('.ps').forEach((p, k) => set(p, prog(t, s + .4, .3), 'rotate(' + (t * 70 * (k ? -1 : 1)) + 'deg)'));
