@@ -45,9 +45,9 @@ const sommaire = `
   <div class="abs" style="left:64px;top:60px">${LOGO()}</div>
   <div class="abs" style="left:64px;right:64px;top:170px">
     <div class="kicker" style="color:${C.coral}">Sommaire</div>
-    <h2>Nos 6 modèles</h2>
+    <h2>Nos 13 modèles</h2>
   </div>
-  <div class="abs" style="left:64px;right:64px;top:380px;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:380px 380px;gap:22px">
+  <div class="abs" style="left:64px;right:64px;top:380px;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:340px 340px;gap:22px">
     ${PRODUITS.map((p, i) => `
     <div class="tile" style="background:${p.bg}">
       <div class="num" style="background:${p.accent}">p. ${i + 3}</div>
@@ -55,11 +55,56 @@ const sommaire = `
       <div class="tname">${p.nom}</div>
     </div>`).join('')}
   </div>
+  <div class="abs more" style="left:64px;right:64px;top:1110px">
+    <div class="ph" style="width:260px;height:150px;border-width:5px;border-radius:24px;flex:none"><img src="${url('photos/autres-groupe.jpg')}"></div>
+    <div><b>+ 7 autres modèles</b><span>Sweat New York, ensemble Vachette, blouse brodée, tenues USA… — p. 9 et 10</span></div>
+  </div>
   ${foot(2)}
 </section>`;
 
 const produits = jpg.map((src, i) => `
 <section class="pg"><img src="${src}" style="width:${W}px;height:${H}px;display:block"></section>`).join('');
+
+// Autres modèles (2e photo de groupe)
+const AUTRES = [
+  ['Ensemble « New York »', 'Sweat crème + pantalon évasé marron'],
+  ['Ensemble Lapin', 'T-shirt bleu brodé + short à carreaux'],
+  ['Ensemble Vachette', 'Top rose à volants + pantalon évasé à nœud'],
+  ['Ensemble Bohème', 'Blouse brodée + jean à dentelle'],
+  ['Ensemble « USA » garçon', 'T-shirt gris + short assorti'],
+  ['Ensemble « USA » fillette', 'T-shirt bleu + jupe à volants + bandeau'],
+  ['Ensemble « Game »', 'T-shirt imprimé + short marron'],
+];
+const prixRow = `<div style="display:grid;grid-template-columns:1fr 1fr;gap:20px">
+    <div class="price y"><div class="age">0 – 3 ans</div><div class="amt">${cfg.prix_0_3}</div></div>
+    <div class="price c"><div class="age">3 – 5 ans</div><div class="amt">${cfg.prix_3_5}</div></div></div>`;
+const autres1 = `
+<section class="pg" style="background:#E9F3FF">
+  <div class="blob" style="width:600px;height:600px;background:${C.yellow};opacity:.35;right:-220px;top:-200px"></div>
+  <div class="abs" style="left:64px;top:60px">${LOGO()}</div>
+  <div class="abs" style="left:64px;right:64px;top:170px">
+    <div class="kicker" style="color:#2F6FD0">Encore plus de choix</div>
+    <h2>7 autres modèles</h2>
+    <p class="lead" style="margin-top:16px">Pour filles et garçons · Prêt-à-porter · Livrés en sachet</p>
+  </div>
+  <div class="ph abs" style="left:64px;right:64px;top:440px;height:640px"><img src="${url('photos/autres-groupe.jpg')}" style="object-position:center 45%"></div>
+  <div class="abs" style="left:64px;right:64px;top:1110px">${prixRow}</div>
+  ${foot(9)}
+</section>`;
+const autres2 = `
+<section class="pg" style="background:#E9F3FF">
+  <div class="abs" style="left:64px;top:60px">${LOGO()}</div>
+  <div class="abs pill" style="right:64px;top:70px;background:#2F6FD0">Autres modèles</div>
+  <div class="abs" style="left:64px;right:64px;top:170px;display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:520px 520px;gap:18px">
+    ${AUTRES.map(([nom, det], k) => `
+    <div class="kid">
+      <div class="ph" style="height:380px;border-width:5px;border-radius:26px"><img src="${url('photos/autre-' + String(k + 1).padStart(2, '0') + '.jpg')}" style="object-position:center 25%"></div>
+      <b>${nom}</b><span>${det}</span>
+    </div>`).join('')}
+    <div class="kid order"><div class="o1">Même prix</div><div class="o2">0 – 3 ans<br><b>${cfg.prix_0_3}</b></div><div class="o2">3 – 5 ans<br><b>${cfg.prix_3_5}</b></div><div class="o3">Commandez sur WhatsApp<br>${cfg.telephone_affiche}</div></div>
+  </div>
+  ${foot(10)}
+</section>`;
 
 const commande = `
 <section class="pg" style="background:${C.plum};color:#fff">
@@ -82,7 +127,7 @@ const commande = `
       <a class="btn" href="https://wa.me/${cfg.whatsapp_numero}?text=${encodeURIComponent(cfg.message_whatsapp)}"><span class="ic">${ICON_PHONE}</span>Toucher pour commander</a>
     </div>
   </div>
-  ${foot(9)}
+  ${foot(11)}
 </section>`;
 
 const html = `<!DOCTYPE html><html><head><meta charset="utf-8"><style>${BASE_CSS}
@@ -103,6 +148,14 @@ h2 { font-family:'Fredoka'; font-weight:700; font-size:96px; letter-spacing:-2px
 .tile .num { position:absolute; right:14px; top:14px; color:#fff; font-family:'Fredoka'; font-weight:600; font-size:20px; padding:6px 14px; border-radius:999px; }
 .tile .tname { position:absolute; left:14px; right:14px; bottom:16px; text-align:center; font-family:'Fredoka'; font-weight:600; font-size:24px; background:rgba(255,255,255,.88); padding:10px 8px; border-radius:999px; }
 .foot { position:absolute; left:64px; right:64px; bottom:34px; display:flex; justify-content:space-between; font-size:20px; font-weight:800; opacity:.55; }
+.more { display:flex; align-items:center; gap:24px; background:#fff; border-radius:30px; padding:14px; box-shadow:0 8px 0 rgba(43,27,61,.08); }
+.more b { display:block; font-family:'Fredoka'; font-size:40px; } .more span { font-size:22px; font-weight:800; color:${C.muted}; }
+.kid { display:flex; flex-direction:column; gap:6px; }
+.kid b { font-family:'Fredoka'; font-weight:600; font-size:24px; line-height:1.1; margin-top:6px; } .kid span { font-size:18px; font-weight:800; color:${C.muted}; line-height:1.2; }
+.kid.order { background:${C.plum}; color:#fff; border-radius:26px; padding:22px; justify-content:center; gap:14px; }
+.order .o1 { font-family:'Fredoka'; font-size:30px; font-weight:700; color:${C.yellow}; }
+.order .o2 { font-size:20px; font-weight:800; color:#D9CCF0; } .order .o2 b { font-family:'Fredoka'; font-size:42px; color:#fff; margin:0; }
+.order .o3 { font-size:17px; font-weight:800; background:${C.green}; border-radius:16px; padding:10px 12px; line-height:1.3; }
 .steps { display:flex; flex-direction:column; gap:26px; }
 .steps div { display:flex; align-items:center; gap:26px; background:rgba(255,255,255,.08); border-radius:28px; padding:22px 28px; }
 .steps b { flex:none; width:72px; height:72px; border-radius:50%; background:${C.yellow}; color:${C.plum}; display:grid; place-items:center; font-family:'Fredoka'; font-size:40px; }
@@ -112,7 +165,7 @@ h2 { font-family:'Fredoka'; font-weight:700; font-size:96px; letter-spacing:-2px
 .qr span { color:${C.plum}; font-weight:900; font-size:18px; text-transform:uppercase; letter-spacing:.5px; }
 .btn { margin-top:22px; display:inline-flex; align-items:center; gap:16px; background:${C.green}; color:#fff; text-decoration:none; border-radius:999px; padding:18px 34px 18px 20px; font-family:'Fredoka'; font-weight:700; font-size:36px; }
 .btn .ic { width:60px; height:60px; border-radius:50%; background:rgba(255,255,255,.22); display:grid; place-items:center; } .btn .ic svg { width:34px; height:34px; }
-</style></head><body>${cover}${sommaire}${produits}${commande}</body></html>`;
+</style></head><body>${cover}${sommaire}${produits}${autres1}${autres2}${commande}</body></html>`;
 
 (async () => {
   const f = path.join(BUILD, 'catalogue.html');
