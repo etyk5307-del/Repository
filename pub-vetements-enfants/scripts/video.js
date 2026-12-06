@@ -4,9 +4,9 @@ const fs = require('fs');
 const path = require('path');
 const { execFileSync } = require('child_process');
 const { chromium } = require('playwright');
-const { ROOT, cfg, url, PRODUITS, C, ICON_PHONE, SPARK, LOGO, BASE_CSS, DOLL, ZOOM, SACHET } = require('./common');
+const { ROOT, cfg, url, PRODUITS, C, ICON_PHONE, SPARK, LOGO, BASE_CSS, GARMENT, ZOOM, SACHET } = require('./common');
 
-const FPS = 30, DUR = 25, W = 1080, H = 1920;
+const FPS = 30, DUR = 45, W = 1080, H = 1920;
 const BUILD = path.join(ROOT, '.build');
 const FRAMES = path.join(BUILD, 'frames');
 fs.rmSync(FRAMES, { recursive: true, force: true });
@@ -28,7 +28,7 @@ body { width:${W}px; height:${H}px; overflow:hidden; }
 h2 { font-family:'Fredoka'; font-weight:700; letter-spacing:-2px; line-height:.98; }
 .pill { display:inline-block; font-family:'Fredoka'; font-weight:600; letter-spacing:2px; text-transform:uppercase; border-radius:999px; }
 .slide .gimg { position:absolute; left:50%; top:820px; width:860px; height:900px; margin-left:-430px; margin-top:-450px; display:flex; align-items:center; justify-content:center; }
-.slide .pdoll { position:absolute; left:110px; right:110px; top:330px; height:900px; }
+.slide .pdoll { position:absolute; left:150px; right:150px; top:340px; height:880px; }
 .slide .psac { position:absolute; left:50%; top:380px; margin-left:-270px; }
 .slide .pz { position:absolute; top:880px; } .slide .pz .zoom span { font-size:24px; }
 .slide .pchip { position:absolute; left:0; right:0; top:240px; text-align:center; }
@@ -50,7 +50,7 @@ h2 { font-family:'Fredoka'; font-weight:700; letter-spacing:-2px; line-height:.9
 <!-- Scène 1 : accroche -->
 <div class="scene" id="s1" style="background:${C.yellow}">
   <div class="blob abs" style="width:900px;height:900px;background:#FFE08A;left:90px;top:510px"></div>
-  ${S1POS.map((p, i) => `<div class="abs s1g" style="left:${p[0]}px;top:${p[1] - 20}px;width:${p[2]}px;height:${p[2] * 1.3}px">${DOLL(i, 's1')}</div>`).join('')}
+  ${S1POS.map((p, i) => `<div class="abs s1g" style="left:${p[0]}px;top:${p[1] - 20}px;width:${p[2]}px;height:${p[2] * 1.3}px">${GARMENT(i)}</div>`).join('')}
   <div class="center" style="top:640px">
     <div id="s1tag" class="pill" style="font-size:30px;padding:16px 30px;background:${C.plum};color:#fff">Nouvelle collection</div>
     <h2 id="s1h1" style="font-size:132px;margin-top:40px">Des tenues</h2>
@@ -81,9 +81,9 @@ ${PRODUITS.map((p, i) => `
   <div class="abs" style="left:60px;top:60px">${LOGO()}</div>
   <div class="abs pill" style="right:60px;top:66px;font-size:24px;padding:14px 26px;background:${p.accent};color:#fff">Modèle ${i + 1} / 6</div>
   <div class="pchip"><span class="c1">Livré en sachet</span></div>
-  <div class="pchip"><span class="c2">Déballé et porté</span></div>
+  <div class="pchip"><span class="c2">Déballé</span></div>
   <div class="psac">${SACHET(i, 540, 640)}</div>
-  <div class="pdoll">${DOLL(i, 'v')}</div>
+  <div class="pdoll">${GARMENT(i)}</div>
   <div class="pz" style="left:36px">${ZOOM(i, 0, 230)}</div>
   <div class="pz" style="right:36px">${ZOOM(i, 1, 230)}</div>
   ${sp(p.accent, 64, 'left:110px;top:420px', 'ps')}${sp('#fff', 90, 'right:110px;top:1080px', 'ps')}
@@ -125,7 +125,7 @@ ${PRODUITS.map((p, i) => `
   <div class="center" id="s5n" style="top:1200px;color:#fff"><div style="font-size:38px;font-weight:800;color:#D9CCF0">WhatsApp / Appel</div>
     <div class="fd" style="font-size:110px;font-weight:700;letter-spacing:1px">${cfg.telephone_affiche}</div></div>
   <div id="s5row" class="abs" style="left:40px;right:40px;bottom:70px;height:250px;display:flex;justify-content:space-between;align-items:flex-end">
-    ${PRODUITS.map((p, i) => `<div class="s5d" style="width:165px;height:250px">${DOLL(i, 's5')}</div>`).join('')}
+    ${PRODUITS.map((p, i) => `<div class="s5d" style="width:165px;height:250px">${GARMENT(i)}</div>`).join('')}
   </div>
 </div>
 
@@ -146,7 +146,7 @@ const circleIn = (el, t, s, d = .5, at = '50% 50%') => {
 const hideAfter = (el, t, e) => { if (t > e) el.style.display = 'none'; };
 
 // Calendrier (secondes)
-const T2 = 3.2, T3 = 5.2, SLIDE = 2.4, T4 = T3 + 6 * SLIDE, T5 = T4 + 2.4;
+const T2 = 4.0, T3 = 7.0, SLIDE = 5.0, T4 = T3 + 6 * SLIDE, T5 = T4 + 3.5;
 
 window.render = (t) => {
   // Scène 1
@@ -177,7 +177,7 @@ window.render = (t) => {
   set($('#s2c'), prog(t, T2 + 1.0, .3), 'translateY(' + (1 - oC(prog(t, T2 + 1.0, .4))) * 40 + 'px)');
   $$('.s2s').forEach((s, i) => set(s, prog(t, T2 + .6, .3), 'rotate(' + -t * 50 + 'deg)'));
 
-  // Scène 3 : une tenue toutes les 2,1 s
+  // Scène 3 : une tenue toutes les 5 s
   for (let i = 0; i < 6; i++) {
     const el = $('#p' + i), s = T3 + i * SLIDE;
     const w = ioC(prog(t, s, .42));
@@ -186,14 +186,14 @@ window.render = (t) => {
     const g = oC(prog(t, s + .12, .55));
     const lt = t - s;
     // sachet : arrive, puis s'efface vers le bas (déballage)
-    const out = ioC(prog(t, s + .9, .4));
+    const out = ioC(prog(t, s + 1.6, .45));
     set(el.querySelector('.psac'), 1 - out, 'translateX(' + (1 - g) * 700 + 'px) translateY(' + out * 700 + 'px) rotate(' + ((1 - g) * 12 - 3 + out * 18) + 'deg) scale(' + (1 - out * .3) + ')');
-    const d = oB(prog(t, s + 1.0, .5));
-    set(el.querySelector('.pdoll'), clamp(d * 2), 'scale(' + (.55 + .45 * d + lt * .01) + ') rotate(' + Math.sin(lt * 3) * 1.5 + 'deg)');
-    set(el.querySelector('.c1'), prog(t, s + .3, .2) * (1 - prog(t, s + .85, .15)));
-    const c2 = oB(prog(t, s + 1.05, .35));
+    const d = oB(prog(t, s + 1.7, .55));
+    set(el.querySelector('.pdoll'), clamp(d * 2), 'scale(' + (.55 + .45 * d + Math.max(0, lt - 1.7) * .02) + ') rotate(' + ((i % 2 ? 2 : -2) + Math.sin(lt * 2) * 1.5) + 'deg) translateY(' + Math.sin(lt * 2.4) * 8 + 'px)');
+    set(el.querySelector('.c1'), prog(t, s + .3, .2) * (1 - prog(t, s + 1.5, .15)));
+    const c2 = oB(prog(t, s + 1.8, .35));
     set(el.querySelector('.c2'), clamp(c2 * 2), 'scale(' + c2 + ')');
-    el.querySelectorAll('.pz').forEach((z, k) => { const q = oB(prog(t, s + 1.35 + k * .15, .4)); set(z, clamp(q * 2), 'scale(' + q + ')'); });
+    el.querySelectorAll('.pz').forEach((z, k) => { const q = oB(prog(t, s + 2.4 + k * .45, .45)); set(z, clamp(q * 2), 'scale(' + q * (1 + .03 * Math.sin(t * 3 + k)) + ')'); });
     const tx = oC(prog(t, s + .5, .45));
     set(el.querySelector('.ptxt'), tx, 'translateY(' + (1 - tx) * 60 + 'px)');
     el.querySelectorAll('.ps').forEach((p, k) => set(p, prog(t, s + .4, .3), 'rotate(' + (t * 70 * (k ? -1 : 1)) + 'deg)'));
@@ -268,11 +268,23 @@ const DUR = ${DUR};
   await browser.close();
   if (only) return;
 
-  const music = path.join(BUILD, 'musique.wav');
-  execFileSync('python3', [path.join(__dirname, 'musique.py'), music, String(DUR)]);
-  const out = path.join(ROOT, 'video', 'pub-vetements-enfants-25s.mp4');
-  fs.mkdirSync(path.dirname(out), { recursive: true });
-  execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-framerate', String(FPS), '-i', path.join(FRAMES, 'f%04d.jpg'), '-i', music,
-    '-c:v', 'libx264', '-preset', 'slow', '-crf', '19', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '160k', '-shortest', '-movflags', '+faststart', out]);
-  console.log('✓', out);
+  fs.mkdirSync(path.join(ROOT, 'video'), { recursive: true });
+  const encode = (audio, out) => {
+    execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-framerate', String(FPS), '-i', path.join(FRAMES, 'f%04d.jpg'), '-i', audio,
+      '-map', '0:v', '-map', '1:a', '-c:v', 'libx264', '-preset', 'slow', '-crf', '19', '-pix_fmt', 'yuv420p',
+      '-c:a', 'aac', '-b:a', '192k', '-t', String(DUR), '-movflags', '+faststart', out]);
+    console.log('✓', out);
+  };
+  // 1) musique libre de droits (synthèse), utilisable en publicité payante
+  const synth = path.join(BUILD, 'musique.wav');
+  execFileSync('python3', [path.join(__dirname, 'musique.py'), synth, String(DUR)]);
+  encode(synth, path.join(ROOT, 'video', `pub-vetements-enfants-${DUR}s-musique-libre.mp4`));
+  // 2) morceau MP3 fourni, extrait à partir de musique_debut_secondes, fondu d'entrée et de sortie
+  const mp3 = cfg.musique_fichier && path.join(ROOT, cfg.musique_fichier);
+  if (mp3 && fs.existsSync(mp3)) {
+    const cut = path.join(BUILD, 'musique-extrait.wav');
+    execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-ss', String(cfg.musique_debut_secondes || 0), '-t', String(DUR), '-i', mp3, '-vn',
+      '-af', `afade=t=in:st=0:d=0.8,afade=t=out:st=${DUR - 2.5}:d=2.5,volume=0.9`, '-ar', '44100', cut]);
+    encode(cut, path.join(ROOT, 'video', `pub-vetements-enfants-${DUR}s.mp4`));
+  }
 })();

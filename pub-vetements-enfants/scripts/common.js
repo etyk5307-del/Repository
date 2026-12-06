@@ -7,12 +7,12 @@ const cfg = JSON.parse(fs.readFileSync(path.join(ROOT, 'config.json'), 'utf8'));
 const url = (p) => 'file://' + path.join(ROOT, p);
 
 const PRODUITS = [
-  { zooms: [['Boutons & côtes', 511, 600, 330], ['Imprimé tournesol', 845, 1320, 360]], file: 'cutouts/01-ensemble-tournesol.png', nom: 'Ensemble Tournesol', detail: 'Body côtelé + pantalon évasé + bandeau', bg: '#FFE7A0', accent: '#F2A900' },
-  { zooms: [['Écusson ourson', 611, 578, 270], ['Maille rayée', 400, 740, 300]], file: 'cutouts/02-ensemble-ourson.png', nom: 'Ensemble Ourson', detail: 'Polo rayé + pantalon + bob assorti', bg: '#EFDFCB', accent: '#A07A4A' },
-  { zooms: [['Boucles réglables', 1185, 215, 300], ['Imprimé marguerites', 900, 1350, 340]], file: 'cutouts/03-salopette-marguerites.png', nom: 'Salopette Marguerites', detail: 'T-shirt côtelé + salopette short', bg: '#E4DBFF', accent: '#7B61D9' },
-  { zooms: [['Fermeture éclair', 582, 900, 270], ['Imprimé fleurs', 333, 1290, 360]], file: 'cutouts/04-survetement-fleurs.png', nom: 'Survêtement Fleurs', detail: 'Veste zippée à capuche + jogging', bg: '#FFDDE8', accent: '#E0507A' },
-  { zooms: [['Lettres bouclette', 605, 600, 480], ['Cordon & tissu gaufré', 567, 1210, 320]], file: 'cutouts/05-ensemble-be-kind.png', nom: 'Ensemble Douceur', detail: 'T-shirt gaufré + short assorti', bg: '#D3F1E4', accent: '#3E9C74' },
-  { zooms: [['Poche camouflage', 870, 480, 240], ['Taille élastique', 711, 1110, 330]], file: 'cutouts/06-ensemble-camouflage.png', nom: 'Ensemble Aventurier', detail: 'T-shirt kaki + short camouflage', bg: '#E6ECCB', accent: '#6B7A2E' },
+  { zooms: [['Boutons & côtes', 511, 600, 330], ['Imprimé tournesol', 845, 1320, 360]], file: 'cutouts/01-ensemble-tournesol.png', w: 1132, h: 2000, nom: 'Ensemble Tournesol', detail: 'Body côtelé + pantalon évasé + bandeau', bg: '#FFE7A0', accent: '#F2A900' },
+  { zooms: [['Écusson ourson', 611, 578, 270], ['Maille rayée', 400, 740, 300]], file: 'cutouts/02-ensemble-ourson.png', w: 867, h: 2000, nom: 'Ensemble Ourson', detail: 'Polo rayé + pantalon + bob assorti', bg: '#EFDFCB', accent: '#A07A4A' },
+  { zooms: [['Boucles réglables', 1185, 215, 300], ['Imprimé marguerites', 900, 1350, 340]], file: 'cutouts/03-salopette-marguerites.png', w: 1556, h: 2000, nom: 'Salopette Marguerites', detail: 'T-shirt côtelé + salopette short', bg: '#E4DBFF', accent: '#7B61D9' },
+  { zooms: [['Fermeture éclair', 582, 900, 270], ['Imprimé fleurs', 333, 1290, 360]], file: 'cutouts/04-survetement-fleurs.png', w: 1276, h: 2000, nom: 'Survêtement Fleurs', detail: 'Veste zippée à capuche + jogging', bg: '#FFDDE8', accent: '#E0507A' },
+  { zooms: [['Lettres bouclette', 605, 600, 480], ['Cordon & tissu gaufré', 567, 1210, 320]], file: 'cutouts/05-ensemble-be-kind.png', w: 1171, h: 2000, nom: 'Ensemble Douceur', detail: 'T-shirt gaufré + short assorti', bg: '#D3F1E4', accent: '#3E9C74' },
+  { zooms: [['Poche camouflage', 870, 480, 240], ['Taille élastique', 711, 1110, 330]], file: 'cutouts/06-ensemble-camouflage.png', w: 1369, h: 2000, nom: 'Ensemble Aventurier', detail: 'T-shirt kaki + short camouflage', bg: '#E6ECCB', accent: '#6B7A2E' },
 ];
 
 const C = {
@@ -76,12 +76,12 @@ body { font-family: 'Nunito', sans-serif; color: ${C.plum}; -webkit-font-smoothi
 .cta .qr span { color: ${C.plum}; font-size: 12px; font-weight: 900; letter-spacing: .5px; text-transform: uppercase; margin-top: 2px; }
 `;
 
-const { dollSVG, FIG } = require('./enfant');
-const DOLL = (i, uid = '') => dollSVG(i, { uid }).replace('class="doll"', 'class="doll" width="100%" height="100%"');
+// Photo détourée du vêtement, ajustée à son conteneur.
+const GARMENT = (i, extra = '') => `<img class="garment" src="${url(PRODUITS[i].file)}" style="width:100%;height:100%;object-fit:contain;${extra}">`;
 
 // Loupe ronde sur un détail du vêtement (coordonnées en pixels du détourage).
 const ZOOM = (i, k, D) => {
-  const p = PRODUITS[i], [label, cx, cy, S] = p.zooms[k], f = FIG[i], z = D / S;
+  const p = PRODUITS[i], [label, cx, cy, S] = p.zooms[k], f = p, z = D / S;
   return `<div class="zoom"><div class="zc" style="width:${D}px;height:${D}px;border-color:${p.accent};
     background:#fff url('${url(p.file)}') no-repeat;background-size:${f.w * z}px ${f.h * z}px;
     background-position:${-(cx - S / 2) * z}px ${-(cy - S / 2) * z}px"></div><span>${label}</span></div>`;
@@ -99,4 +99,4 @@ const SACHET = (i, w, h) => {
   </div>`;
 };
 
-module.exports = { DOLL, ZOOM, SACHET, FIG, ROOT, cfg, url, PRODUITS, C, ICON_PHONE, SPARK, SQUIGGLE, LOGO, BASE_CSS };
+module.exports = { GARMENT, ZOOM, SACHET, ROOT, cfg, url, PRODUITS, C, ICON_PHONE, SPARK, SQUIGGLE, LOGO, BASE_CSS };

@@ -2,10 +2,9 @@
 
 | Dossier | Contenu |
 |---|---|
-| `affiches/` | Affiche principale 4:5, affiche story 9:16, 6 fiches produit : tenue portée par un enfant illustré, tenue en sachet, loupes sur les détails (PNG 2160 px de large) |
-| `video/` | Vidéo marketing verticale 25 s, 1080×1920, avec musique |
+| `affiches/` | Affiche principale 4:5, affiche story 9:16, 6 fiches produit : tenue déballée, tenue en sachet, loupes sur les détails (PNG 2160 px de large) |
+| `video/` | Vidéo verticale 45 s, 1080×1920 : `…-45s-musique-libre.mp4` (musique libre de droits, versionnée). La version avec le MP3 fourni (`…-45s.mp4`) est générée localement mais non versionnée (droits d'auteur). |
 | `cutouts/` | Vêtements détourés en haute définition (fond transparent) |
-| `scripts/enfant.js` | Enfants illustrés qui « portent » les vraies photos |
 | `LEGENDE-ET-PROMPTS.md` | Légende prête à publier, lien WhatsApp, prompts photos mannequins |
 
 ## Mettre votre numéro et le nom de la boutique
@@ -15,5 +14,6 @@
    ```bash
    pip install qrcode numpy
    node scripts/affiches.js   # affiches + QR code WhatsApp
-   node scripts/video.js      # vidéo (~1 min 30)
+   node scripts/video.js      # vidéos 45 s (~3 min) ; musique : placer le MP3 dans musique/fond.mp3
+                             # et régler musique_debut_secondes dans config.json
    ```

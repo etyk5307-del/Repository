@@ -2,7 +2,7 @@
 const fs = require('fs');
 const path = require('path');
 const { chromium } = require('playwright');
-const { ROOT, cfg, url, PRODUITS, C, ICON_PHONE, SPARK, SQUIGGLE, LOGO, BASE_CSS, DOLL, ZOOM, SACHET } = require('./common');
+const { ROOT, cfg, url, PRODUITS, C, ICON_PHONE, SPARK, SQUIGGLE, LOGO, BASE_CSS, GARMENT, ZOOM, SACHET } = require('./common');
 
 const OUT = path.join(ROOT, 'affiches');
 const BUILD = path.join(ROOT, '.build');
@@ -23,7 +23,7 @@ const cta = () => `
   </div>`;
 const card = (p, i) => `
   <div class="card" style="background:${p.bg}">
-    <div class="img">${DOLL(i, 'c')}</div>
+    <div class="img">${GARMENT(i, `transform:rotate(${i % 2 ? 2.5 : -2.5}deg)`)}</div>
     <div class="name">${p.nom}</div>
   </div>`;
 const headline = (size) => `
@@ -95,9 +95,9 @@ const fiche = (p, i) => doc(1080, 1350, `
   <header>${LOGO()}<div class="tag" style="background:${p.accent}">Modèle ${String(i + 1).padStart(2, '0')} / 06</div></header>
   <div style="height:730px;display:grid;grid-template-columns:560px 1fr;grid-template-rows:730px;gap:22px">
     <div style="position:relative;border-radius:40px;background:rgba(255,255,255,.6);padding:52px 18px 16px">
-      <div class="chip" style="left:20px;top:18px">Déballé · porté</div>
+      <div class="chip" style="left:20px;top:18px">Déballé</div>
       ${spark(p.accent, 46, 'right:30px;top:40px')}${spark('#fff', 60, 'left:26px;bottom:120px')}
-      <div style="position:absolute;inset:64px 18px 18px">${DOLL(i, 'f')}</div>
+      <div style="position:absolute;inset:78px 34px 40px">${GARMENT(i, `transform:rotate(${i % 2 ? 2.5 : -2.5}deg)`)}</div>
     </div>
     <div style="display:flex;flex-direction:column;gap:18px;min-height:0">
       <div style="position:relative;height:420px;border-radius:40px;background:rgba(255,255,255,.6);display:flex;align-items:center;justify-content:center;padding-top:30px">
