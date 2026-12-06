@@ -11,27 +11,33 @@ const BUILD = path.join(ROOT, '.build');
 fs.mkdirSync(OUT, { recursive: true });
 execFileSync('python3', [path.join(__dirname, 'prep_mannequin.py')], { cwd: ROOT });
 
-// Repères en pixels du détourage : col (x, y), axe du pied, bas court (short) ou long (pantalon).
+
+// Repères en pixels du détourage.
+// Col rond (col) : centre du cou nc, haut de l'encolure ey, bords xL / xR, largeur du cou nw.
+//   Le cou et le haut du buste du mannequin apparaissent dans l'encolure ouverte par prep_mannequin.py.
+// Capuche (hood) : le cou passe devant la capuche (rabattue derrière), bas du cou en V jusqu'à la fermeture.
 const M = [
-  { img: '.build/01-sans-bandeau.png', neck: [522, 300], pole: 545, short: false, bow: '.build/01-noeud.png' },
-  { img: 'cutouts/02-ensemble-ourson.png', neck: [455, 440], pole: 452, short: false, hood: true },
-  { img: 'cutouts/03-salopette-marguerites.png', neck: [765, 55], pole: 772, short: true },
-  { img: 'cutouts/04-survetement-fleurs.png', neck: [667, 520], pole: 615, short: false, hood: true },
-  { img: '.build/05-sans-etiquette.png', neck: [645, 178], pole: 528, short: true },
-  { img: 'cutouts/06-ensemble-camouflage.png', neck: [733, 72], pole: 590, short: true },
+  { img: '.build/mq-01.png', nc: 523, ey: 300, xL: 428, xR: 618, nw: 160, pole: 545, short: false, bow: '.build/01-noeud.png' },
+  { img: '.build/mq-02.png', hood: true, nc: 462, sideY: 395, tip: [460, 470], nw: 215, cap: 165, pole: 452, short: false },
+  { img: '.build/mq-03.png', nc: 797, ey: 58, xL: 622, xR: 972, nw: 195, pole: 772, short: true },
+  { img: '.build/mq-04.png', hood: true, nc: 680, sideY: 470, tip: [655, 585], nw: 215, cap: 315, pole: 615, short: false },
+  { img: '.build/mq-05.png', nc: 625, ey: 192, xL: 410, xR: 838, nw: 215, pole: 528, short: true },
+  { img: '.build/mq-06.png', nc: 772, ey: 104, xL: 598, xR: 945, nw: 195, pole: 590, short: true },
 ];
+const COL = JSON.parse(fs.readFileSync(path.join(BUILD, 'mq-info.json'), 'utf8'));
 
 function mannequinSVG(i) {
-  const p = PRODUITS[i], m = M[i], [nx, ny] = m.neck;
+  const p = PRODUITS[i], m = M[i], nx = m.nc, nw = m.nw, hw = nw / 2;
   const W = p.w, H = p.h;
-  const neckW = 190, capTop = m.hood ? ny - 120 : ny - 150;
-  const finTop = (m.hood ? Math.min(capTop, 40) : capTop) - 250;
+  const capTop = m.hood ? m.cap : m.ey - 150;
+  const ny = m.hood ? m.sideY : m.ey;            // naissance des épaules
+  const sw = m.hood ? 300 : Math.max(300, (m.xR - m.xL) / 2 + 90);
+  const finTop = capTop - 250;
   const baseY = H + (m.short ? 560 : 330);
   const px = m.pole;
   const minX = Math.min(0, px - 330) - 30, maxX = Math.max(W, px + 330) + 30;
   const minY = finTop - (m.bow ? 120 : 30), maxY = baseY + 110;
-  // embout doré (centré sur x = nx, base en y = capTop)
-  const fx = m.hood ? nx : nx, fy = m.hood ? Math.min(capTop, 40) : capTop;
+  const fx = nx, fy = capTop;
   const finial = `
     <g transform="translate(${fx} ${fy})">
       <ellipse cx="0" cy="-8" rx="70" ry="16" fill="url(#gold)"/>
@@ -42,13 +48,30 @@ function mannequinSVG(i) {
       <path d="M -10 -200 C -12 -222 10 -222 10 -200 Z" fill="url(#gold)"/>
       <circle cx="0" cy="-232" r="18" fill="url(#gold)"/>
     </g>`;
+  const cap = `<ellipse cx="${nx}" cy="${capTop}" rx="${hw}" ry="20" fill="#F7F5F1" stroke="#D8D3CB" stroke-width="3"/>`;
   const bow = m.bow ? `<image href="${url(m.bow)}" x="${fx - 150}" y="${fy - 330}" width="300" height="225" transform="rotate(-6 ${fx} ${fy - 220})"/>` : '';
+  // buste : cou, pente des épaules vers les coutures, torse jusqu'aux hanches
+  const bust = `
+    <path d="M ${nx - hw} ${capTop} L ${nx - hw} ${ny - 40} Q ${nx - hw} ${ny + 25} ${nx - sw} ${ny + 45} L ${nx - sw + 60} ${ny + 780}
+             L ${nx + sw - 60} ${ny + 780} L ${nx + sw} ${ny + 45} Q ${nx + hw} ${ny + 25} ${nx + hw} ${ny - 40} L ${nx + hw} ${capTop} Z" fill="url(#ivory)"/>
+    <path d="M ${nx - hw + 10} ${ny - 30} Q ${nx} ${ny + 40} ${nx + hw - 10} ${ny - 30}" stroke="#B9B3AA" stroke-width="5" fill="none" opacity=".45"/>`;
+  // ombre portée du col sur le buste
+  const col = COL[i + 1] && COL[i + 1].col;
+  const colShadow = col ? `<path d="M ${col.map(([x, y]) => x + ' ' + y).join(' L ')}" stroke="#3A3026" stroke-opacity=".35" stroke-width="26" fill="none" filter="url(#blur)" transform="translate(0 -6)"/>` : '';
+  // capuche : cou devant, bas en V
+  const neckFront = m.hood ? `
+    <g filter="url(#nsh)">
+      <path d="M ${nx - hw} ${capTop} L ${nx - hw} ${m.sideY - 10} Q ${nx - hw + 10} ${m.tip[1] - 30} ${m.tip[0]} ${m.tip[1]}
+               Q ${nx + hw - 10} ${m.tip[1] - 30} ${nx + hw} ${m.sideY - 10} L ${nx + hw} ${capTop} Z" fill="url(#ivory)"/>
+    </g>` : '';
   return `<svg viewBox="${minX} ${minY} ${maxX - minX} ${maxY - minY}" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
     <defs>
       <linearGradient id="gold" x1="0" x2="1"><stop offset="0" stop-color="#8A6416"/><stop offset=".35" stop-color="#F7E08A"/><stop offset=".6" stop-color="#D9AE3C"/><stop offset="1" stop-color="#7A5512"/></linearGradient>
       <linearGradient id="ivory" x1="0" x2="1"><stop offset="0" stop-color="#CFCBC4"/><stop offset=".35" stop-color="#FFFFFF"/><stop offset=".7" stop-color="#F1EEE9"/><stop offset="1" stop-color="#BDB8B0"/></linearGradient>
       <radialGradient id="floorsh" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#000" stop-opacity=".45"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
       <filter id="gsh" x="-10%" y="-10%" width="120%" height="120%"><feDropShadow dx="0" dy="18" stdDeviation="18" flood-color="#000" flood-opacity=".28"/></filter>
+      <filter id="nsh" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="14" stdDeviation="12" flood-color="#000" flood-opacity=".35"/></filter>
+      <filter id="blur" x="-20%" y="-50%" width="140%" height="200%"><feGaussianBlur stdDeviation="10"/></filter>
     </defs>
     <ellipse cx="${px}" cy="${baseY + 70}" rx="380" ry="60" fill="url(#floorsh)"/>
     <!-- pied -->
@@ -58,12 +81,9 @@ function mannequinSVG(i) {
     <path d="M ${px - 290} ${baseY} L ${px - 290} ${baseY + 40} A 290 52 0 0 0 ${px + 290} ${baseY + 40} L ${px + 290} ${baseY} Z" fill="url(#ivory)"/>
     <ellipse cx="${px}" cy="${baseY}" rx="290" ry="52" fill="#FBFAF8"/>
     <path d="M ${px - 90} ${baseY - 2} Q ${px} ${baseY - 140} ${px + 90} ${baseY - 2} Z" fill="url(#ivory)"/>
-    <!-- buste -->
-    <path d="M ${nx - neckW / 2} ${capTop + 60} L ${nx - neckW / 2} ${ny + 40} Q ${nx - 330} ${ny + 70} ${nx - 300} ${ny + 260} L ${nx - 230} ${ny + 760} L ${nx + 230} ${ny + 760} L ${nx + 300} ${ny + 260} Q ${nx + 330} ${ny + 70} ${nx + neckW / 2} ${ny + 40} L ${nx + neckW / 2} ${capTop + 60} Z" fill="url(#ivory)"/>
-    <rect x="${nx - neckW / 2}" y="${capTop}" width="${neckW}" height="${ny - capTop + 60}" fill="url(#ivory)"/>
-    <ellipse cx="${nx}" cy="${capTop}" rx="${neckW / 2}" ry="22" fill="#F7F5F1" stroke="#D8D3CB" stroke-width="3"/>
-    ${finial}
+    ${m.hood ? '' : bust + colShadow + cap + finial}
     <g filter="url(#gsh)"><image href="${url(m.img)}" x="0" y="0" width="${W}" height="${H}" style="filter:saturate(1.1) contrast(1.04)"/></g>
+    ${m.hood ? neckFront + cap + finial : ''}
     ${bow}
   </svg>`;
 }
