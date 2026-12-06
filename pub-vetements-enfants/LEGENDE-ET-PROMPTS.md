@@ -2,20 +2,20 @@
 
 ## Légende (Facebook / Instagram / statut WhatsApp)
 
-> Remplacez le numéro avant de publier : sur Facebook et WhatsApp, le lien `wa.me` se touche pour ouvrir directement la discussion.
+> Sur Facebook, Instagram et WhatsApp, le lien `wa.me` se touche pour ouvrir directement la discussion avec Grâce Divine SHOP.
 
-🌻 NOUVELLE COLLECTION ENFANTS 🌻
-Des tenues qui font sourire ! Ensembles complets pour filles et garçons.
+🌻 GRÂCE DIVINE SHOP — NOUVELLE COLLECTION 🌻
+Prêt-à-porter enfant : des tenues qui font sourire ! Ensembles complets pour filles et garçons, livrés dans leur sachet.
 
 👶 0 – 3 ans : 3 000 F
 🧒 3 – 5 ans : 3 500 F
 
 ✨ 6 modèles : Tournesol, Ourson, Salopette Marguerites, Survêtement Fleurs, Douceur, Aventurier
 
-📲 Touchez ici pour commander sur WhatsApp : https://wa.me/22600000000
-📞 +226 00 00 00 00
+📲 Touchez ici pour commander sur WhatsApp : https://wa.me/22665650407
+📞 +226 65 65 04 07
 
-#modeenfant #vetementsenfants #bébé #Ouagadougou
+#GraceDivineShop #pretaporter #modeenfant #vetementsenfants #bébé #Ouagadougou
 
 ## Bouton « toucher pour commander »
 

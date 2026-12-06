@@ -7,12 +7,12 @@ const cfg = JSON.parse(fs.readFileSync(path.join(ROOT, 'config.json'), 'utf8'));
 const url = (p) => 'file://' + path.join(ROOT, p);
 
 const PRODUITS = [
-  { file: 'cutouts/01-ensemble-tournesol.png', nom: 'Ensemble Tournesol', detail: 'Body côtelé + pantalon évasé + bandeau', bg: '#FFE7A0', accent: '#F2A900' },
-  { file: 'cutouts/02-ensemble-ourson.png', nom: 'Ensemble Ourson', detail: 'Polo rayé + pantalon + bob assorti', bg: '#EFDFCB', accent: '#A07A4A' },
-  { file: 'cutouts/03-salopette-marguerites.png', nom: 'Salopette Marguerites', detail: 'T-shirt côtelé + salopette short', bg: '#E4DBFF', accent: '#7B61D9' },
-  { file: 'cutouts/04-survetement-fleurs.png', nom: 'Survêtement Fleurs', detail: 'Veste zippée à capuche + jogging', bg: '#FFDDE8', accent: '#E0507A' },
-  { file: 'cutouts/05-ensemble-be-kind.png', nom: 'Ensemble Douceur', detail: 'T-shirt gaufré + short assorti', bg: '#D3F1E4', accent: '#3E9C74' },
-  { file: 'cutouts/06-ensemble-camouflage.png', nom: 'Ensemble Aventurier', detail: 'T-shirt kaki + short camouflage', bg: '#E6ECCB', accent: '#6B7A2E' },
+  { zooms: [['Boutons & côtes', 511, 600, 330], ['Imprimé tournesol', 845, 1320, 360]], file: 'cutouts/01-ensemble-tournesol.png', nom: 'Ensemble Tournesol', detail: 'Body côtelé + pantalon évasé + bandeau', bg: '#FFE7A0', accent: '#F2A900' },
+  { zooms: [['Écusson ourson', 611, 578, 270], ['Maille rayée', 400, 740, 300]], file: 'cutouts/02-ensemble-ourson.png', nom: 'Ensemble Ourson', detail: 'Polo rayé + pantalon + bob assorti', bg: '#EFDFCB', accent: '#A07A4A' },
+  { zooms: [['Boucles réglables', 1185, 215, 300], ['Imprimé marguerites', 900, 1350, 340]], file: 'cutouts/03-salopette-marguerites.png', nom: 'Salopette Marguerites', detail: 'T-shirt côtelé + salopette short', bg: '#E4DBFF', accent: '#7B61D9' },
+  { zooms: [['Fermeture éclair', 582, 900, 270], ['Imprimé fleurs', 333, 1290, 360]], file: 'cutouts/04-survetement-fleurs.png', nom: 'Survêtement Fleurs', detail: 'Veste zippée à capuche + jogging', bg: '#FFDDE8', accent: '#E0507A' },
+  { zooms: [['Lettres bouclette', 605, 600, 480], ['Cordon & tissu gaufré', 567, 1210, 320]], file: 'cutouts/05-ensemble-be-kind.png', nom: 'Ensemble Douceur', detail: 'T-shirt gaufré + short assorti', bg: '#D3F1E4', accent: '#3E9C74' },
+  { zooms: [['Poche camouflage', 870, 480, 240], ['Taille élastique', 711, 1110, 330]], file: 'cutouts/06-ensemble-camouflage.png', nom: 'Ensemble Aventurier', detail: 'T-shirt kaki + short camouflage', bg: '#E6ECCB', accent: '#6B7A2E' },
 ];
 
 const C = {
@@ -26,7 +26,7 @@ const SQUIGGLE = (color) => `<svg viewBox="0 0 300 24" preserveAspectRatio="none
 const LOGO = (dark = true) => `
   <div class="logo ${dark ? '' : 'light'}">
     <div class="logo-mark"><svg viewBox="0 0 24 24"><path fill="#fff" d="M12 21s-7.5-4.6-9.6-9.1C1 8.8 3 5 6.6 5c2.1 0 3.6 1.2 5.4 3.1C13.8 6.2 15.3 5 17.4 5 21 5 23 8.8 21.6 11.9 19.5 16.4 12 21 12 21z"/></svg></div>
-    <div class="logo-txt"><b>${cfg.boutique}</b><span>Mode enfant · 0 à 5 ans</span></div>
+    <div class="logo-txt"><b>${cfg.boutique}</b><span>Prêt-à-porter enfant</span></div>
   </div>`;
 
 const BASE_CSS = `
@@ -59,7 +59,44 @@ body { font-family: 'Nunito', sans-serif; color: ${C.plum}; -webkit-font-smoothi
 .cta .t2 { font-family: 'Fredoka'; font-weight: 700; font-size: 46px; line-height: 1.05; letter-spacing: .5px; }
 .cta .qr { margin-left: auto; background: #fff; border-radius: 18px; padding: 8px; display: flex; flex-direction: column; align-items: center; }
 .cta .qr img { width: 92px; height: 92px; display: block; image-rendering: pixelated; }
+.zoom { display:flex; flex-direction:column; align-items:center; gap:8px; }
+.zoom .zc { border-radius:50%; border:6px solid; box-shadow:0 10px 22px rgba(43,27,61,.22); }
+.zoom span { font-family:'Fredoka'; font-weight:600; font-size:19px; background:#fff; padding:5px 14px; border-radius:999px; white-space:nowrap; box-shadow:0 3px 0 rgba(43,27,61,.08); }
+.sachet { position:relative; border-radius:16px; overflow:hidden; background:#FBFBFB; box-shadow:0 18px 30px rgba(43,27,61,.25), 0 2px 0 rgba(43,27,61,.08); }
+.sachet .s-in { position:absolute; inset:12% 0 0 0; display:flex; justify-content:center; align-items:flex-start; padding-top:4%; background:linear-gradient(#F4F4F4,#E9E9EC); }
+.sachet .s-in img { filter: saturate(1.1) drop-shadow(0 6px 8px rgba(0,0,0,.18)); }
+.sachet .s-frost { position:absolute; inset:0; background:linear-gradient(180deg, rgba(255,255,255,.28), rgba(255,255,255,.12) 40%, rgba(255,255,255,.3)); }
+.sachet .s-head { position:absolute; left:0; right:0; top:0; height:12%; background:linear-gradient(#FFFFFF,#F1F1F3); border-bottom:1px solid rgba(0,0,0,.08); }
+.sachet .s-hole { position:absolute; left:50%; top:28%; width:18%; height:30%; margin-left:-9%; border-radius:999px; background:rgba(43,27,61,.14); box-shadow:inset 0 2px 3px rgba(0,0,0,.2); }
+.sachet .s-zip { position:absolute; left:6%; right:6%; bottom:10%; height:4px; border-radius:2px; background:rgba(43,27,61,.18); box-shadow:0 5px 0 rgba(43,27,61,.08); }
+.sachet .s-label { position:absolute; right:7%; bottom:7%; background:#fff; border-left:6px solid; border-radius:8px; padding:6px 10px; display:flex; flex-direction:column; box-shadow:0 3px 8px rgba(0,0,0,.15); }
+.sachet .s-label b { font-family:'Fredoka'; font-size:15px; line-height:1.1; } .sachet .s-label span { font-size:12px; font-weight:800; color:#6E5F80; }
+.sachet .s-gloss { position:absolute; inset:0; background:linear-gradient(115deg, transparent 18%, rgba(255,255,255,.55) 24%, transparent 31%, transparent 62%, rgba(255,255,255,.35) 66%, transparent 71%); }
+.sachet .s-edge { position:absolute; inset:0; border-radius:16px; border:3px solid rgba(255,255,255,.9); box-shadow:inset 0 0 0 1px rgba(43,27,61,.12), inset 0 0 24px rgba(255,255,255,.8); }
 .cta .qr span { color: ${C.plum}; font-size: 12px; font-weight: 900; letter-spacing: .5px; text-transform: uppercase; margin-top: 2px; }
 `;
 
-module.exports = { ROOT, cfg, url, PRODUITS, C, ICON_PHONE, SPARK, SQUIGGLE, LOGO, BASE_CSS };
+const { dollSVG, FIG } = require('./enfant');
+const DOLL = (i, uid = '') => dollSVG(i, { uid }).replace('class="doll"', 'class="doll" width="100%" height="100%"');
+
+// Loupe ronde sur un détail du vêtement (coordonnées en pixels du détourage).
+const ZOOM = (i, k, D) => {
+  const p = PRODUITS[i], [label, cx, cy, S] = p.zooms[k], f = FIG[i], z = D / S;
+  return `<div class="zoom"><div class="zc" style="width:${D}px;height:${D}px;border-color:${p.accent};
+    background:#fff url('${url(p.file)}') no-repeat;background-size:${f.w * z}px ${f.h * z}px;
+    background-position:${-(cx - S / 2) * z}px ${-(cy - S / 2) * z}px"></div><span>${label}</span></div>`;
+};
+
+// Vêtement plié dans un sachet blanc transparent rigide (rendu de présentation).
+const SACHET = (i, w, h) => {
+  const p = PRODUITS[i];
+  return `<div class="sachet" style="width:${w}px;height:${h}px">
+    <div class="s-in"><img src="${url(p.file)}" style="width:${w * .86}px"></div>
+    <div class="s-frost"></div>
+    <div class="s-head"><div class="s-hole"></div><div class="s-zip"></div></div>
+    <div class="s-label" style="border-color:${p.accent}"><b>${cfg.boutique}</b><span>${p.nom}</span></div>
+    <div class="s-gloss"></div><div class="s-edge"></div>
+  </div>`;
+};
+
+module.exports = { DOLL, ZOOM, SACHET, FIG, ROOT, cfg, url, PRODUITS, C, ICON_PHONE, SPARK, SQUIGGLE, LOGO, BASE_CSS };

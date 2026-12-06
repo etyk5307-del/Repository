@@ -4,7 +4,7 @@ const fs = require('fs');
 const path = require('path');
 const { execFileSync } = require('child_process');
 const { chromium } = require('playwright');
-const { ROOT, cfg, url, PRODUITS, C, ICON_PHONE, SPARK, LOGO, BASE_CSS } = require('./common');
+const { ROOT, cfg, url, PRODUITS, C, ICON_PHONE, SPARK, LOGO, BASE_CSS, DOLL, ZOOM, SACHET } = require('./common');
 
 const FPS = 30, DUR = 25, W = 1080, H = 1920;
 const BUILD = path.join(ROOT, '.build');
@@ -28,7 +28,11 @@ body { width:${W}px; height:${H}px; overflow:hidden; }
 h2 { font-family:'Fredoka'; font-weight:700; letter-spacing:-2px; line-height:.98; }
 .pill { display:inline-block; font-family:'Fredoka'; font-weight:600; letter-spacing:2px; text-transform:uppercase; border-radius:999px; }
 .slide .gimg { position:absolute; left:50%; top:820px; width:860px; height:900px; margin-left:-430px; margin-top:-450px; display:flex; align-items:center; justify-content:center; }
-.slide .gimg img { max-width:100%; max-height:100%; }
+.slide .pdoll { position:absolute; left:110px; right:110px; top:330px; height:900px; }
+.slide .psac { position:absolute; left:50%; top:380px; margin-left:-270px; }
+.slide .pz { position:absolute; top:880px; } .slide .pz .zoom span { font-size:24px; }
+.slide .pchip { position:absolute; left:0; right:0; top:240px; text-align:center; }
+.slide .pchip span { display:inline-block; font-family:'Fredoka'; font-weight:600; font-size:34px; padding:12px 28px; border-radius:999px; background:#fff; box-shadow:0 6px 0 rgba(43,27,61,.1); }
 .chips { position:absolute; left:60px; right:60px; bottom:200px; display:grid; grid-template-columns:1fr 1fr; gap:20px; }
 .chips .price { padding:22px 30px; } .chips .amt { font-size:84px; } .chips .age { font-size:34px; }
 .strip { position:absolute; left:60px; right:60px; bottom:60px; height:110px; border-radius:30px; background:${C.plum}; color:#fff; display:flex; align-items:center; justify-content:center; gap:20px; font-family:'Fredoka'; font-weight:600; font-size:44px; }
@@ -46,7 +50,7 @@ h2 { font-family:'Fredoka'; font-weight:700; letter-spacing:-2px; line-height:.9
 <!-- Scène 1 : accroche -->
 <div class="scene" id="s1" style="background:${C.yellow}">
   <div class="blob abs" style="width:900px;height:900px;background:#FFE08A;left:90px;top:510px"></div>
-  ${S1POS.map((p, i) => `<img class="garment abs s1g" src="${url(PRODUITS[i].file)}" style="left:${p[0]}px;top:${p[1]}px;width:${p[2]}px;height:${p[2] * 1.15}px;object-fit:contain">`).join('')}
+  ${S1POS.map((p, i) => `<div class="abs s1g" style="left:${p[0]}px;top:${p[1] - 20}px;width:${p[2]}px;height:${p[2] * 1.3}px">${DOLL(i, 's1')}</div>`).join('')}
   <div class="center" style="top:640px">
     <div id="s1tag" class="pill" style="font-size:30px;padding:16px 30px;background:${C.plum};color:#fff">Nouvelle collection</div>
     <h2 id="s1h1" style="font-size:132px;margin-top:40px">Des tenues</h2>
@@ -64,7 +68,7 @@ h2 { font-family:'Fredoka'; font-weight:700; letter-spacing:-2px; line-height:.9
   <div class="center" style="top:560px;color:#fff">
     <h2 id="s2a" style="font-size:110px">Dès</h2>
     <h2 id="s2b" style="font-size:270px;letter-spacing:-8px;margin-top:10px">${cfg.prix_0_3}</h2>
-    <div id="s2c" class="pill" style="margin-top:50px;font-size:40px;padding:20px 40px;background:#fff;color:${C.coral};letter-spacing:1px">Ensembles enfants 0 – 5 ans</div>
+    <div id="s2c" class="pill" style="margin-top:50px;font-size:40px;padding:20px 40px;background:#fff;color:${C.coral};letter-spacing:1px">Prêt-à-porter enfant · 0 – 5 ans</div>
   </div>
   ${sp(C.yellow, 110, 'left:120px;top:420px', 's2s')}${sp('#fff', 70, 'right:140px;top:1340px', 's2s')}
 </div>
@@ -76,11 +80,16 @@ ${PRODUITS.map((p, i) => `
   <div class="blob abs" style="width:420px;height:420px;background:${p.accent};opacity:.16;right:-140px;top:-120px"></div>
   <div class="abs" style="left:60px;top:60px">${LOGO()}</div>
   <div class="abs pill" style="right:60px;top:66px;font-size:24px;padding:14px 26px;background:${p.accent};color:#fff">Modèle ${i + 1} / 6</div>
-  <div class="gimg"><img class="garment pimg" src="${url(p.file)}"></div>
+  <div class="pchip"><span class="c1">Livré en sachet</span></div>
+  <div class="pchip"><span class="c2">Déballé et porté</span></div>
+  <div class="psac">${SACHET(i, 540, 640)}</div>
+  <div class="pdoll">${DOLL(i, 'v')}</div>
+  <div class="pz" style="left:36px">${ZOOM(i, 0, 230)}</div>
+  <div class="pz" style="right:36px">${ZOOM(i, 1, 230)}</div>
   ${sp(p.accent, 64, 'left:110px;top:420px', 'ps')}${sp('#fff', 90, 'right:110px;top:1080px', 'ps')}
   <div class="center ptxt" style="top:1270px">
     <h2 style="font-size:96px">${p.nom}</h2>
-    <p style="font-size:40px;font-weight:700;opacity:.7;margin-top:10px">${p.detail}</p>
+    <p style="font-size:40px;font-weight:700;opacity:.7;margin-top:10px">Prêt-à-porter · ${p.detail}</p>
   </div>
   <div class="chips">
     <div class="price y"><div class="age">0 – 3 ans</div><div class="amt">${cfg.prix_0_3}</div></div>
@@ -99,7 +108,7 @@ ${PRODUITS.map((p, i) => `
     <div class="age" style="font-size:52px">De 0 à 3 ans</div><div class="amt" style="font-size:170px">${cfg.prix_0_3}</div></div>
   <div id="s4b" class="price c abs" style="left:110px;right:110px;top:1150px;height:330px;align-items:center;border-radius:48px">
     <div class="age" style="font-size:52px">De 3 à 5 ans</div><div class="amt" style="font-size:170px">${cfg.prix_3_5}</div></div>
-  <div id="s4c" class="center" style="top:1560px;font-size:40px;font-weight:800;color:${C.muted}">Ensembles complets · 6 modèles disponibles</div>
+  <div id="s4c" class="center" style="top:1560px;font-size:40px;font-weight:800;color:${C.muted}">Prêt-à-porter · Livré en sachet · 6 modèles</div>
 </div>
 
 <!-- Scène 5 : appel à l'action -->
@@ -116,7 +125,7 @@ ${PRODUITS.map((p, i) => `
   <div class="center" id="s5n" style="top:1200px;color:#fff"><div style="font-size:38px;font-weight:800;color:#D9CCF0">WhatsApp / Appel</div>
     <div class="fd" style="font-size:110px;font-weight:700;letter-spacing:1px">${cfg.telephone_affiche}</div></div>
   <div id="s5row" class="abs" style="left:40px;right:40px;bottom:70px;height:250px;display:flex;justify-content:space-between;align-items:flex-end">
-    ${PRODUITS.map((p) => `<img class="garment" src="${url(p.file)}" style="height:220px;max-width:160px;object-fit:contain">`).join('')}
+    ${PRODUITS.map((p, i) => `<div class="s5d" style="width:165px;height:250px">${DOLL(i, 's5')}</div>`).join('')}
   </div>
 </div>
 
@@ -137,7 +146,7 @@ const circleIn = (el, t, s, d = .5, at = '50% 50%') => {
 const hideAfter = (el, t, e) => { if (t > e) el.style.display = 'none'; };
 
 // Calendrier (secondes)
-const T2 = 3.4, T3 = 6.0, SLIDE = 2.1, T4 = T3 + 6 * SLIDE, T5 = T4 + 3.2;
+const T2 = 3.2, T3 = 5.2, SLIDE = 2.4, T4 = T3 + 6 * SLIDE, T5 = T4 + 2.4;
 
 window.render = (t) => {
   // Scène 1
@@ -176,8 +185,16 @@ window.render = (t) => {
     el.style.clipPath = w >= 1 ? 'none' : 'inset(0 0 0 ' + (100 - w * 100) + '%)';
     const g = oC(prog(t, s + .12, .55));
     const lt = t - s;
-    el.querySelector('.pimg').style.transform = 'translateX(' + (1 - g) * 700 + 'px) rotate(' + ((1 - g) * 14 + (i % 2 ? 2 : -2) + Math.sin(lt * 2.5) * 1.2) + 'deg) scale(' + (1 + lt * .025) + ')';
-    const tx = oC(prog(t, s + .35, .45));
+    // sachet : arrive, puis s'efface vers le bas (déballage)
+    const out = ioC(prog(t, s + .9, .4));
+    set(el.querySelector('.psac'), 1 - out, 'translateX(' + (1 - g) * 700 + 'px) translateY(' + out * 700 + 'px) rotate(' + ((1 - g) * 12 - 3 + out * 18) + 'deg) scale(' + (1 - out * .3) + ')');
+    const d = oB(prog(t, s + 1.0, .5));
+    set(el.querySelector('.pdoll'), clamp(d * 2), 'scale(' + (.55 + .45 * d + lt * .01) + ') rotate(' + Math.sin(lt * 3) * 1.5 + 'deg)');
+    set(el.querySelector('.c1'), prog(t, s + .3, .2) * (1 - prog(t, s + .85, .15)));
+    const c2 = oB(prog(t, s + 1.05, .35));
+    set(el.querySelector('.c2'), clamp(c2 * 2), 'scale(' + c2 + ')');
+    el.querySelectorAll('.pz').forEach((z, k) => { const q = oB(prog(t, s + 1.35 + k * .15, .4)); set(z, clamp(q * 2), 'scale(' + q + ')'); });
+    const tx = oC(prog(t, s + .5, .45));
     set(el.querySelector('.ptxt'), tx, 'translateY(' + (1 - tx) * 60 + 'px)');
     el.querySelectorAll('.ps').forEach((p, k) => set(p, prog(t, s + .4, .3), 'rotate(' + (t * 70 * (k ? -1 : 1)) + 'deg)'));
   }
@@ -189,11 +206,11 @@ window.render = (t) => {
   set($('#s4t'), prog(t, T4 + .25, .3));
   const h = oC(prog(t, T4 + .3, .5));
   set($('#s4h'), h, 'translateY(' + (1 - h) * 50 + 'px)');
-  [['#s4a', .7, -2], ['#s4b', 1.05, 2]].forEach(([id, d, r]) => {
+  [['#s4a', .45, -2], ['#s4b', .75, 2]].forEach(([id, d, r]) => {
     const x = oB(prog(t, T4 + d, .55));
     set($(id), clamp(x * 2), 'scale(' + (.5 + .5 * x) + ') rotate(' + r * x + 'deg)');
   });
-  set($('#s4c'), prog(t, T4 + 1.6, .4));
+  set($('#s4c'), prog(t, T4 + 1.1, .4));
 
   // Scène 5
   const s5 = $('#s5');
@@ -212,7 +229,7 @@ window.render = (t) => {
   const hIn = oC(prog(t, T5 + 1.1, .4));
   const bob = tapCycle >= 0 ? (tapCycle < .2 ? Math.sin(tapCycle / .2 * Math.PI) * 26 : 0) : 0;
   hand.style.left = (hx - 40) + 'px';
-  hand.style.top = (hy + 20 + (1 - hIn) * 400 + bob) + 'px';
+  hand.style.top = (hy - 40 + (1 - hIn) * 400 + bob) + 'px';
   hand.style.opacity = hIn;
   [['#r1', 0], ['#r2', .5]].forEach(([id, off]) => {
     const r = $(id);
@@ -224,8 +241,8 @@ window.render = (t) => {
   });
   const n = oC(prog(t, T5 + .9, .5));
   set($('#s5n'), n, 'translateY(' + (1 - n) * 50 + 'px)');
-  $$('#s5row img').forEach((g, i) => {
-    const x = oB(prog(t, T5 + 1.2 + i * .08, .5));
+  $$('#s5row .s5d').forEach((g, i) => {
+    const x = oB(prog(t, T5 + .9 + i * .08, .5));
     set(g, clamp(x * 2), 'translateY(' + ((1 - x) * 200 + Math.sin(t * 3 + i) * 6) + 'px)');
   });
 };
