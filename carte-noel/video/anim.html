@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<style>html,body{margin:0;background:#070b16}canvas{display:block}</style>
+</head><body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script>
+// "Lumière Patiente", animated version. render(t) draws the frame at time t (seconds).
+const FONTS = window.FONTS_DIR;            // injected by render-video.js
+const W = 1080, H = 1920;
+const c = document.getElementById('c'), x = c.getContext('2d');
+
+const NIGHT = '#070b16', GOLD = [214,178,106], IVORY = [255,242,214], FAR = [120,134,168];
+const rgba = (c, a) => `rgba(${c[0]},${c[1]},${c[2]},${a})`;
+const mix = (a, b, t) => a.map((v, i) => Math.round(v + (b[i] - v) * t));
+const clamp = (v, a=0, b=1) => Math.max(a, Math.min(b, v));
+const smooth = (e0, e1, v) => { const t = clamp((v - e0) / (e1 - e0)); return t*t*(3-2*t); };
+const ease = t => t < .5 ? 4*t*t*t : 1 - Math.pow(-2*t + 2, 3) / 2;
+
+// ---------------- scenes ----------------
+const SCENES = [
+  { img: 'scene1.jpg', num: 'I',   label: 'AU COMMENCEMENT',
+    verse: ['Au commencement', 'était la Parole.'], ref: 'JEAN 1,1',
+    life: ['Avant toute chose, il y a une promesse.'],
+    kb: { s0: 1.10, s1: 1.00, x0: 0, y0: -40, x1: 0, y1: 0 } },
+  { img: 'scene2.jpg', num: 'II',  label: 'DANS LA NUIT',
+    verse: ['Le peuple qui marchait', 'dans les ténèbres', 'voit une grande lumière.'], ref: 'ÉSAÏE 9,1',
+    life: ['Personne ne traverse la nuit seul.'],
+    kb: { s0: 1.00, s1: 1.09, x0: 0, y0: 0, x1: 0, y1: -30 } },
+  { img: 'scene3.jpg', num: 'III', label: 'LA DESCENTE',
+    verse: ['La Parole a été faite chair,', 'et elle a habité parmi nous.'], ref: 'JEAN 1,14',
+    life: ['Dieu ne regarde pas de loin :', 'il vient habiter nos nuits.'],
+    kb: { s0: 1.12, s1: 1.00, x0: 0, y0: 60, x1: 0, y1: 0 } },
+  { img: 'scene4.jpg', num: 'IV',  label: 'DANS UNE CRÈCHE',
+    verse: ['Elle l’emmaillota', 'et le coucha dans une crèche.'], ref: 'LUC 2,7',
+    life: ['La plus grande force du monde', 'est née fragile.'],
+    kb: { s0: 1.00, s1: 1.10, x0: 0, y0: 0, x1: 20, y1: 10 } },
+  { img: 'scene5.jpg', num: 'V',   label: 'DE MAIN EN MAIN',
+    verse: ['Vous êtes', 'la lumière du monde.'], ref: 'MATTHIEU 5,14',
+    life: ['Une flamme partagée ne diminue pas :', 'elle se multiplie.'],
+    kb: { s0: 1.10, s1: 1.00, x0: 0, y0: 0, x1: 0, y1: 0 } },
+];
+// Timing locked to the song (152 BPM): each scene change lands on a downbeat,
+// and the light ignites on the drop that follows the break (song time 48.51 s).
+const BOUNDS = [0, 8.52, 16.51, 26.12, 35.74, 44.01];   // crossfade centres, seconds
+SCENES.forEach((sc, i) => {
+  sc.start = i === 0 ? 0 : BOUNDS[i] - 0.5;
+  sc.len = BOUNDS[i + 1] + 0.5 - sc.start;
+});
+const CARD_T0 = 43.51;                             // card clock: ignition peak (ct = 5.0) = 48.51 s
+const CARD_LEN = 16.4;
+const TOTAL = CARD_T0 + CARD_LEN;                  // 59.91 s
+window.TOTAL = TOTAL;
+
+function cover(img, s, dx, dy) {
+  const r = Math.max(W / img.width, H / img.height) * s;
+  const w = img.width * r, h = img.height * r;
+  x.drawImage(img, (W - w) / 2 + dx, (H - h) / 2 + dy, w, h);
+}
+
+function textC(str, y, font, color, track = 0) {
+  x.font = font; x.fillStyle = color; x.textAlign = 'center';
+  if ('letterSpacing' in x) x.letterSpacing = track + 'px';
+  x.fillText(str, W / 2 + track / 2, y);
+  if ('letterSpacing' in x) x.letterSpacing = '0px';
+}
+
+function drawScene(i, lt, alpha) {
+  const s = SCENES[i], k = s.kb, p = clamp(lt / s.len), SCENE_LEN = s.len;
+  x.save(); x.globalAlpha = alpha;
+  cover(s.image, k.s0 + (k.s1 - k.s0) * p, k.x0 + (k.x1 - k.x0) * p, k.y0 + (k.y1 - k.y0) * p);
+  // legibility: night veil at top and bottom
+  let g = x.createLinearGradient(0, 0, 0, 360);
+  g.addColorStop(0, 'rgba(7,11,22,0.45)'); g.addColorStop(1, 'rgba(7,11,22,0)');
+  x.fillStyle = g; x.fillRect(0, 0, W, 360);
+  g = x.createLinearGradient(0, H - 1000, 0, H);
+  g.addColorStop(0, 'rgba(7,11,22,0)'); g.addColorStop(0.4, 'rgba(7,11,22,0.70)'); g.addColorStop(1, 'rgba(7,11,22,0.95)');
+  x.fillStyle = g; x.fillRect(0, H - 1000, W, 1000);
+
+  // text: fades in after the image settles, out before the next scene
+  const ta = smooth(0.7, 1.7, lt) * (1 - smooth(SCENE_LEN - 1.4, SCENE_LEN - 0.6, lt));
+  const rise = (1 - smooth(0.7, 2.0, lt)) * 18;
+  x.globalAlpha = alpha * ta;
+  const n = s.verse.length, lh = 76;
+  let y = H - 470 - (n - 1) * lh + rise;
+  textC(s.num + '  ·  ' + s.label, y - 112, '300 26px Jura', rgba(GOLD, 0.95), 9);
+  x.fillStyle = rgba(GOLD, 0.7); x.fillRect(W / 2 - 22, y - 82, 44, 1.4);
+  s.verse.forEach((ln, j) => textC(ln, y + j * lh, '66px ISI', rgba(IVORY, 1)));
+  y += (n - 1) * lh + 62;
+  textC(s.ref, y, '300 24px Jura', rgba(GOLD, 0.95), 7);
+  y += 66;
+  x.globalAlpha = alpha * ta * smooth(1.6, 2.6, lt);
+  s.life.forEach((ln, j) => textC(ln, y + j * 46, '36px IS', rgba(IVORY, 0.86)));
+  x.restore();
+}
+
+// progress: six small marks, one per step, the last one being the light itself
+function drawProgress(t, alpha) {
+  const idx = t >= CARD_T0 + 0.5 ? 5 : BOUNDS.filter(b => b <= t).length - 1, y = H - 92, gap = 34, x0 = W / 2 - gap * 2.5;
+  x.save(); x.globalAlpha = alpha;
+  for (let i = 0; i < 6; i++) {
+    const on = i <= idx, cx = x0 + i * gap;
+    x.beginPath(); x.arc(cx, y, i === 5 ? 4 : 2.6, 0, Math.PI * 2);
+    x.fillStyle = on ? rgba(i === 5 ? IVORY : GOLD, i === idx ? 1 : 0.75) : rgba(GOLD, 0.22);
+    x.fill();
+  }
+  x.restore();
+}
+
+// ---------------- the card (same geometry as the printed card) ----------------
+const CW = 1500, CH = 2100, M = 72, FX = 750, FY = 1010, SY = 262, TEXT_TOP = 1450, R0 = 84;
+const CS = W / CW, COY = (H - CH * CS) / 2;
+const MID = (SY + FY) / 2;
+const KO = [];
+const ko = (a, b, w, h, pad = 9) => KO.push([a - pad, b - pad, a + w + pad, b + h + pad]);
+const wj = s => s.length * 10.9, wi = s => s.length * 7.1;
+const REFS = [[150, -35, 'JN 8,12', 'je suis la lumière du monde'],
+              [330, 215, 'MT 5,14', 'vous êtes la lumière du monde'],
+              [610, -60, 'IS 9,1', 'le peuple qui marchait dans les ténèbres']];
+REFS.forEach(([rr, deg, ref, gloss]) => {
+  const a = deg * Math.PI / 180, lx = FX + rr * Math.cos(a), ly = FY + rr * Math.sin(a);
+  const right = Math.cos(a) >= 0, sgn = right ? 1 : -1, tx = lx + sgn * 34, w = Math.max(wj(ref), wi(gloss));
+  ko(right ? tx : tx - w, ly - 15, w, 36); ko(Math.min(lx, lx + sgn * 28) - 2, ly - 3, 32, 6, 4);
+});
+ko(FX - 22 - wi('il a habité parmi nous'), MID - 80, wi('il a habité parmi nous'), 42);
+ko(FX - wj('B — DANS UNE MANGEOIRE') / 2, FY + 64, wj('B — DANS UNE MANGEOIRE'), 18);
+const knocked = (px, py) => KO.some(([a, b, cc, d]) => px >= a && px <= cc && py >= b && py <= d);
+
+const DOTS = [];
+(function build() {
+  let r = R0, ring = 0;
+  while (r < 1900) {
+    const sp = 11 + r * 0.0065, n = Math.max(6, Math.round(2 * Math.PI * r / sp));
+    const off = (ring % 2 ? 0.5 : 0) * (2 * Math.PI / n), b = Math.exp(-(r - R0) / 230);
+    for (let k = 0; k < n; k++) {
+      const a = off + 2 * Math.PI * k / n, px = FX + r * Math.cos(a), py = FY + r * Math.sin(a);
+      if (px < M + 6 || px > CW - M - 6 || py < M + 6 || py > CH - M - 6) continue;
+      if (knocked(px, py)) continue;
+      if (Math.abs(px - FX) < 5 && py > SY - 30 && py < FY) continue;
+      let op = (0.07 + 0.88 * b) * (1 - 0.78 * smooth(TEXT_TOP - 120, TEXT_TOP + 40, py));
+      const col = b > 0.55 ? mix(GOLD, IVORY, (b - 0.55) / 0.45) : mix(FAR, GOLD, b / 0.55);
+      DOTS.push([px, py, 0.85 + 1.75 * b, `rgb(${col})`, op, r]);
+    }
+    r += sp; ring++;
+  }
+})();
+
+function cText(str, px, py, font, color, align = 'left', track = 0) {
+  x.font = font; x.fillStyle = color; x.textAlign = align;
+  if ('letterSpacing' in x) x.letterSpacing = track + 'px';
+  x.fillText(str, align === 'center' ? px + track / 2 : px, py);
+  if ('letterSpacing' in x) x.letterSpacing = '0px';
+}
+const line = (a, b, cc, d, col, w = 0.8) => { x.strokeStyle = col; x.lineWidth = w; x.beginPath(); x.moveTo(a, b); x.lineTo(cc, d); x.stroke(); };
+
+function drawCard(lt, alpha) {
+  x.save(); x.globalAlpha = alpha;
+  x.fillStyle = NIGHT; x.fillRect(0, 0, W, H);
+  // camera: starts close on the light, pulls back to the whole plate as the light spreads
+  const zp = ease(smooth(3.0, 11.0, lt)), z = 1.0 + 0.55 * (1 - zp);
+  const fy = FY + (CH / 2 - FY) * zp;
+  x.translate(W / 2, COY + CH * CS / 2); x.scale(CS * z, CS * z); x.translate(-CW / 2, -fy);
+
+  // sky
+  const sky = x.createRadialGradient(FX, FY, 0, FX, FY, 0.95 * Math.hypot(CW, CH) * 0.62);
+  sky.addColorStop(0, '#1b2440'); sky.addColorStop(0.45, '#0d1426'); sky.addColorStop(1, NIGHT);
+  x.fillStyle = sky; x.fillRect(M, M, CW - 2 * M, CH - 2 * M);
+
+  const fr = smooth(0.0, 1.2, lt);
+  x.strokeStyle = rgba(GOLD, 0.42 * fr); x.lineWidth = 0.8; x.strokeRect(M, M, CW - 2 * M, CH - 2 * M);
+  x.strokeStyle = rgba(GOLD, 0.16 * fr); x.lineWidth = 0.6; x.strokeRect(M + 10, M + 10, CW - 2 * M - 20, CH - 2 * M - 20);
+
+  // 1. the high point appears (0.6 → 1.6 s)
+  const st = smooth(0.6, 1.6, lt);
+  x.globalAlpha = alpha * st;
+  line(FX, SY - 26, FX, SY + 26, rgba(GOLD, 0.9)); line(FX - 26, SY, FX + 26, SY, rgba(GOLD, 0.9));
+  line(FX - 9, SY - 9, FX + 9, SY + 9, rgba(GOLD, 0.5)); line(FX - 9, SY + 9, FX + 9, SY - 9, rgba(GOLD, 0.5));
+  x.beginPath(); x.arc(FX, SY, 11, 0, 7); x.strokeStyle = rgba(GOLD, 0.45); x.lineWidth = 0.7; x.stroke();
+  x.beginPath(); x.arc(FX, SY, 2.4, 0, 7); x.fillStyle = rgba(IVORY, 1); x.fill();
+  x.globalAlpha = alpha * smooth(1.2, 2.0, lt);
+  cText('A — LE VERBE', FX + 40, SY - 4, '300 12.5px Jura', rgba(IVORY, 0.7), 'left', 3);
+  cText('au commencement', FX + 40, SY + 16, '16px ISI', rgba(IVORY, 0.62));
+
+  // 2. the descent draws down (1.8 → 4.2 s)
+  const dp = ease(smooth(1.8, 4.2, lt)), yEnd = SY + 34 + (FY - 40 - SY - 34) * dp;
+  x.globalAlpha = alpha;
+  if (dp > 0) line(FX, SY + 34, FX, yEnd, rgba(GOLD, 0.6));
+  x.strokeStyle = rgba(GOLD, 0.45); x.lineWidth = 0.7;
+  for (let yy = SY + 40, i = 0; yy < FY - 46; yy += 18, i++) {
+    if (yy > yEnd) break;
+    const w = i % 5 === 0 ? 7 : 3.5; line(FX - w, yy, FX + w, yy, rgba(GOLD, 0.45), 0.7);
+  }
+  x.globalAlpha = alpha * smooth(2.8, 3.8, lt);
+  cText('JN 1,14', FX - 22, MID - 64, '300 12.5px Jura', rgba(IVORY, 0.7), 'right', 3);
+  cText('il a habité parmi nous', FX - 22, MID - 44, '16px ISI', rgba(IVORY, 0.62), 'right');
+
+  // 3. the source ignites (4.2 → 5.0 s), with a brief swell
+  const ig = smooth(4.2, 5.0, lt), swell = 1 + 0.6 * Math.exp(-Math.pow((lt - 5.0) / 0.5, 2));
+  if (ig > 0) {
+    x.globalAlpha = alpha * ig;
+    const hr = 118 * swell, halo = x.createRadialGradient(FX, FY, 0, FX, FY, hr);
+    halo.addColorStop(0, rgba(IVORY, 0.42)); halo.addColorStop(0.3, rgba(GOLD, 0.13)); halo.addColorStop(1, rgba(GOLD, 0));
+    x.fillStyle = halo; x.beginPath(); x.arc(FX, FY, hr, 0, 7); x.fill();
+    const glow = x.createRadialGradient(FX, FY, 0, FX, FY, 22 * swell);
+    glow.addColorStop(0, rgba(IVORY, 0.75)); glow.addColorStop(1, rgba(IVORY, 0));
+    x.fillStyle = glow; x.beginPath(); x.arc(FX, FY, 22 * swell, 0, 7); x.fill();
+    x.beginPath(); x.arc(FX, FY, 5.2, 0, 7); x.fillStyle = '#fffaf0'; x.fill();
+  }
+
+  // 4. the light spreads, ring after ring (4.8 → 10.5 s)
+  const R = 1950 * Math.pow(smooth(4.8, 10.5, lt), 1.35);
+  x.globalAlpha = alpha;
+  for (const [px, py, rad, col, op, r] of DOTS) {
+    if (r > R) continue;
+    const f = clamp((R - r) / 70);
+    x.globalAlpha = alpha * op * f; x.fillStyle = col;
+    x.beginPath(); x.arc(px, py, rad, 0, 6.2832); x.fill();
+  }
+
+  // manger rule and label
+  x.globalAlpha = alpha * smooth(5.0, 6.0, lt);
+  line(FX - 52, FY + 40, FX + 52, FY + 40, rgba(GOLD, 0.75)); line(FX - 52, FY + 35, FX - 52, FY + 45, rgba(GOLD, 0.75)); line(FX + 52, FY + 35, FX + 52, FY + 45, rgba(GOLD, 0.75));
+  cText('B — DANS UNE MANGEOIRE', FX, FY + 77, '300 12.5px Jura', rgba(IVORY, 0.7), 'center', 3);
+
+  // reference rings, each as the light reaches it
+  REFS.forEach(([rr, deg, ref, gloss]) => {
+    const ra = clamp((R - rr) / 160);
+    if (ra <= 0) return;
+    x.globalAlpha = alpha * ra;
+    x.setLineDash([1.2, 5.4]); x.strokeStyle = rgba(GOLD, 0.34); x.lineWidth = 0.7;
+    x.beginPath(); x.arc(FX, FY, rr, 0, 7); x.stroke(); x.setLineDash([]);
+    const a = deg * Math.PI / 180, lx = FX + rr * Math.cos(a), ly = FY + rr * Math.sin(a);
+    const right = Math.cos(a) >= 0, sgn = right ? 1 : -1, tx = lx + sgn * 34;
+    x.beginPath(); x.arc(lx, ly, 2.3, 0, 7); x.fillStyle = rgba(GOLD, 1); x.fill();
+    line(lx + sgn * 5, ly, lx + sgn * 27, ly, rgba(GOLD, 0.6), 0.7);
+    cText(ref, tx, ly - 3, '300 13px Jura', rgba(GOLD, 1), right ? 'left' : 'right', 3);
+    cText(gloss, tx, ly + 15, '16px ISI', rgba(IVORY, 0.62), right ? 'left' : 'right');
+  });
+
+  // margin markers
+  x.globalAlpha = alpha * smooth(8.6, 10.0, lt);
+  cText('PLANCHE XXV · XII', M, M - 26, '300 12.5px Jura', rgba(GOLD, 0.78), 'left', 3.4);
+  cText('NOËL · MMXXVI', CW - M, M - 26, '300 12.5px Jura', rgba(GOLD, 0.78), 'right', 3.4);
+  cText('FIG. 1 — DE LA PROPAGATION D’UNE PETITE LUMIÈRE', M, CH - M + 40, '300 12.5px Jura', rgba(GOLD, 0.78), 'left', 3.4);
+  cText('LC 2,7', CW - M, CH - M + 40, '300 12.5px Jura', rgba(GOLD, 0.78), 'right', 3.4);
+
+  // 5. the legend, line by line (10.0 → 14.5 s)
+  const L = [[9.4, () => cText('La lumière brille dans les ténèbres,', CW / 2, 1620, '62px ISI', rgba(IVORY, 1), 'center')],
+             [10.0, () => cText('et les ténèbres ne l’ont pas vaincue.', CW / 2, 1696, '62px ISI', rgba(IVORY, 1), 'center')],
+             [10.8, () => { cText('D’APRÈS JEAN 1,5', CW / 2, 1752, '300 14px Jura', rgba(GOLD, 1), 'center', 5); line(CW / 2 - 28, 1792, CW / 2 + 28, 1792, rgba(GOLD, 0.7)); }],
+             [11.6, () => cText('Dieu est venu tout petit, dans la nuit d’une étable.', CW / 2, 1846, '29px IS', rgba(IVORY, 0.82), 'center')],
+             [12.2, () => cText('Ce qui sauve le monde commence souvent ainsi\u00a0: humble, fragile, et invincible.', CW / 2, 1888, '29px IS', rgba(IVORY, 0.82), 'center')],
+             [13.0, () => cText('JOYEUX NOËL', CW / 2 + 8, 1972, '50px Ital', rgba(GOLD, 1), 'center', 16)]];
+  for (const [t0, f] of L) { x.globalAlpha = alpha * smooth(t0, t0 + 1.0, lt); f(); }
+  x.restore();
+}
+
+function render(t) {
+  x.globalAlpha = 1; x.fillStyle = NIGHT; x.fillRect(0, 0, W, H);
+  SCENES.forEach((s, i) => {
+    const lt = t - s.start;
+    if (lt < 0 || lt > s.len) return;
+    const a = i === 0 ? smooth(0, 1.2, lt) : smooth(0, 1.0, lt);
+    drawScene(i, lt, a);
+  });
+  const ct = t - CARD_T0;                   // card fades in over the last scene's tail
+  if (ct > 0) drawCard(ct, smooth(0, 1.0, ct));
+  drawProgress(t, (1 - smooth(CARD_T0 + 0.2, CARD_T0 + 1.2, t)) * smooth(0.5, 1.5, t));
+  // fade out the very end
+  const fo = smooth(TOTAL - 1.2, TOTAL, t);
+  if (fo > 0) { x.globalAlpha = fo; x.fillStyle = NIGHT; x.fillRect(0, 0, W, H); x.globalAlpha = 1; }
+}
+window.render = render;
+
+window.ready = (async () => {
+  const faces = [['IS', 'InstrumentSerif-Regular.ttf'], ['ISI', 'InstrumentSerif-Italic.ttf'],
+                 ['Jura', 'Jura-Light.ttf', { weight: '300' }], ['Ital', 'Italiana-Regular.ttf']];
+  for (const [n, f, d] of faces) { const ff = new FontFace(n, `url(file://${FONTS}/${f})`, d || {}); await ff.load(); document.fonts.add(ff); }
+  await Promise.all(SCENES.map(s => new Promise((ok, ko) => { const im = new Image(); im.onload = () => { s.image = im; ok(); }; im.onerror = ko; im.src = s.img; })));
+  return TOTAL;
+})();
+</script>
+</body></html>
