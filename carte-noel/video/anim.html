@@ -39,10 +39,16 @@ const SCENES = [
     life: ['Une flamme partagée ne diminue pas :', 'elle se multiplie.'],
     kb: { s0: 1.10, s1: 1.00, x0: 0, y0: 0, x1: 0, y1: 0 } },
 ];
-const SCENE_LEN = 7.0, STEP = 6.0;                 // 1 s crossfade between scenes
-const CARD_START = SCENES.length * STEP;           // 30 s
-const CARD_LEN = 17.0;
-const TOTAL = CARD_START + CARD_LEN;               // 47 s
+// Timing locked to the song (152 BPM): each scene change lands on a downbeat,
+// and the light ignites on the drop that follows the break (song time 48.51 s).
+const BOUNDS = [0, 8.52, 16.51, 26.12, 35.74, 44.01];   // crossfade centres, seconds
+SCENES.forEach((sc, i) => {
+  sc.start = i === 0 ? 0 : BOUNDS[i] - 0.5;
+  sc.len = BOUNDS[i + 1] + 0.5 - sc.start;
+});
+const CARD_T0 = 43.51;                             // card clock: ignition peak (ct = 5.0) = 48.51 s
+const CARD_LEN = 16.4;
+const TOTAL = CARD_T0 + CARD_LEN;                  // 59.91 s
 window.TOTAL = TOTAL;
 
 function cover(img, s, dx, dy) {
@@ -59,7 +65,7 @@ function textC(str, y, font, color, track = 0) {
 }
 
 function drawScene(i, lt, alpha) {
-  const s = SCENES[i], k = s.kb, p = clamp(lt / SCENE_LEN);
+  const s = SCENES[i], k = s.kb, p = clamp(lt / s.len), SCENE_LEN = s.len;
   x.save(); x.globalAlpha = alpha;
   cover(s.image, k.s0 + (k.s1 - k.s0) * p, k.x0 + (k.x1 - k.x0) * p, k.y0 + (k.y1 - k.y0) * p);
   // legibility: night veil at top and bottom
@@ -89,7 +95,7 @@ function drawScene(i, lt, alpha) {
 
 // progress: six small marks, one per step, the last one being the light itself
 function drawProgress(t, alpha) {
-  const idx = Math.min(5, Math.floor(t / STEP)), y = H - 92, gap = 34, x0 = W / 2 - gap * 2.5;
+  const idx = t >= CARD_T0 + 0.5 ? 5 : BOUNDS.filter(b => b <= t).length - 1, y = H - 92, gap = 34, x0 = W / 2 - gap * 2.5;
   x.save(); x.globalAlpha = alpha;
   for (let i = 0; i < 6; i++) {
     const on = i <= idx, cx = x0 + i * gap;
@@ -231,19 +237,19 @@ function drawCard(lt, alpha) {
   });
 
   // margin markers
-  x.globalAlpha = alpha * smooth(9.0, 10.5, lt);
+  x.globalAlpha = alpha * smooth(8.6, 10.0, lt);
   cText('PLANCHE XXV · XII', M, M - 26, '300 12.5px Jura', rgba(GOLD, 0.78), 'left', 3.4);
   cText('NOËL · MMXXVI', CW - M, M - 26, '300 12.5px Jura', rgba(GOLD, 0.78), 'right', 3.4);
   cText('FIG. 1 — DE LA PROPAGATION D’UNE PETITE LUMIÈRE', M, CH - M + 40, '300 12.5px Jura', rgba(GOLD, 0.78), 'left', 3.4);
   cText('LC 2,7', CW - M, CH - M + 40, '300 12.5px Jura', rgba(GOLD, 0.78), 'right', 3.4);
 
   // 5. the legend, line by line (10.0 → 14.5 s)
-  const L = [[10.0, () => cText('La lumière brille dans les ténèbres,', CW / 2, 1620, '62px ISI', rgba(IVORY, 1), 'center')],
-             [10.6, () => cText('et les ténèbres ne l’ont pas vaincue.', CW / 2, 1696, '62px ISI', rgba(IVORY, 1), 'center')],
-             [11.4, () => { cText('D’APRÈS JEAN 1,5', CW / 2, 1752, '300 14px Jura', rgba(GOLD, 1), 'center', 5); line(CW / 2 - 28, 1792, CW / 2 + 28, 1792, rgba(GOLD, 0.7)); }],
-             [12.2, () => cText('Dieu est venu tout petit, dans la nuit d’une étable.', CW / 2, 1846, '29px IS', rgba(IVORY, 0.82), 'center')],
-             [12.8, () => cText('Ce qui sauve le monde commence souvent ainsi\u00a0: humble, fragile, et invincible.', CW / 2, 1888, '29px IS', rgba(IVORY, 0.82), 'center')],
-             [13.8, () => cText('JOYEUX NOËL', CW / 2 + 8, 1972, '50px Ital', rgba(GOLD, 1), 'center', 16)]];
+  const L = [[9.4, () => cText('La lumière brille dans les ténèbres,', CW / 2, 1620, '62px ISI', rgba(IVORY, 1), 'center')],
+             [10.0, () => cText('et les ténèbres ne l’ont pas vaincue.', CW / 2, 1696, '62px ISI', rgba(IVORY, 1), 'center')],
+             [10.8, () => { cText('D’APRÈS JEAN 1,5', CW / 2, 1752, '300 14px Jura', rgba(GOLD, 1), 'center', 5); line(CW / 2 - 28, 1792, CW / 2 + 28, 1792, rgba(GOLD, 0.7)); }],
+             [11.6, () => cText('Dieu est venu tout petit, dans la nuit d’une étable.', CW / 2, 1846, '29px IS', rgba(IVORY, 0.82), 'center')],
+             [12.2, () => cText('Ce qui sauve le monde commence souvent ainsi\u00a0: humble, fragile, et invincible.', CW / 2, 1888, '29px IS', rgba(IVORY, 0.82), 'center')],
+             [13.0, () => cText('JOYEUX NOËL', CW / 2 + 8, 1972, '50px Ital', rgba(GOLD, 1), 'center', 16)]];
   for (const [t0, f] of L) { x.globalAlpha = alpha * smooth(t0, t0 + 1.0, lt); f(); }
   x.restore();
 }
@@ -251,14 +257,14 @@ function drawCard(lt, alpha) {
 function render(t) {
   x.globalAlpha = 1; x.fillStyle = NIGHT; x.fillRect(0, 0, W, H);
   SCENES.forEach((s, i) => {
-    const lt = t - i * STEP;
-    if (lt < 0 || lt > SCENE_LEN) return;
-    const a = (i === 0 ? smooth(0, 1.2, lt) : smooth(0, SCENE_LEN - STEP, lt));
+    const lt = t - s.start;
+    if (lt < 0 || lt > s.len) return;
+    const a = i === 0 ? smooth(0, 1.2, lt) : smooth(0, 1.0, lt);
     drawScene(i, lt, a);
   });
-  const ct = t - CARD_START + 1.0;          // card starts fading in during the last scene's tail
+  const ct = t - CARD_T0;                   // card fades in over the last scene's tail
   if (ct > 0) drawCard(ct, smooth(0, 1.0, ct));
-  drawProgress(t, (1 - smooth(CARD_START + 0.2, CARD_START + 1.2, t)) * smooth(0.5, 1.5, t));
+  drawProgress(t, (1 - smooth(CARD_T0 + 0.2, CARD_T0 + 1.2, t)) * smooth(0.5, 1.5, t));
   // fade out the very end
   const fo = smooth(TOTAL - 1.2, TOTAL, t);
   if (fo > 0) { x.globalAlpha = fo; x.fillStyle = NIGHT; x.fillRect(0, 0, W, H); x.globalAlpha = 1; }
